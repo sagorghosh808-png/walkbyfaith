@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin · WORK BY FAITH</title>
+<title>Admin · WALK BY FAITH</title>
 <link rel="stylesheet" href="assets/hud.css?v=2">
 </head>
 <body>
 <header class="bar">
   <div class="in">
-    <div class="logo"><span class="screw"></span>WORK BY FAITH <small>ADMIN</small></div>
+    <div class="logo"><span class="screw"></span>WALK BY FAITH <small>ADMIN</small></div>
     <nav class="seg" id="tabs">
       <button class="on" data-t="dash">Dashboard</button>
       <button data-t="gifts">Gifts</button>
@@ -41,7 +41,7 @@
         <div class="panel"><h2 class="label big">Payment methods</h2><div class="gauges" id="gauges"></div></div>
       </div>
       <div class="col center">
-        <div class="panel globe-wrap"><canvas id="globe" width="900" height="900"></canvas><span class="globe-cap">LIVE DONOR MAP · WORK BY FAITH</span></div>
+        <div class="panel globe-wrap"><canvas id="globe" width="900" height="900"></canvas><span class="globe-cap">LIVE DONOR MAP · WALK BY FAITH</span></div>
       </div>
       <div class="col">
         <div class="panel"><h2 class="label big">Where gifts come from</h2><div id="geo"></div></div>
@@ -220,7 +220,7 @@
     const rows = [['id', 'donor', 'profile', 'country', 'source', 'method', 'amount', 'message', 'date']]
       .concat(getGifts().map((g) => [g.id, g.name, pName(g.profile), countryName(g.country), SOURCES[g.source] || '', g.method, g.amount, g.message, new Date(g.at).toISOString()]))
     const blob = new Blob([rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' })
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'work-by-faith-gifts.csv'; a.click()
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'walk-by-faith-gifts.csv'; a.click()
   }
   addEventListener('storage', render)
   render()

@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WORK BY FAITH</title>
-<link rel="stylesheet" href="assets/clay.css?v=3">
-<link rel="stylesheet" href="assets/themes.css?v=3">
-<link rel="stylesheet" href="assets/dawn.css?v=3">
+<title>WALK BY FAITH</title>
+<link rel="stylesheet" href="assets/clay.css?v=4">
+<link rel="stylesheet" href="assets/themes.css?v=4">
+<link rel="stylesheet" href="assets/dawn.css?v=4">
 </head>
 <body>
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <div class="wrap">
   <header class="top">
-    <span class="brand">✝ WORK BY FAITH</span>
+    <span class="brand">✝ WALK BY FAITH</span>
   </header>
 
   <section class="hero clay">
@@ -68,7 +68,7 @@
     <div id="list"></div>
   </section>
 
-  <footer>© WORK BY FAITH</footer>
+  <footer>© WALK BY FAITH</footer>
 </div>
 
 <div class="modal" id="modal">
@@ -83,18 +83,19 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=3"></script>
+<script src="assets/app.js?v=4"></script>
 <script>
   const id = Number(new URLSearchParams(location.search).get('id')) || 1
   const p = PROFILES.find((x) => x.id === id) || PROFILES[0]
   document.body.dataset.look = p.look
   if (p.pal) document.body.dataset.pal = p.pal
-  document.title = p.name + ' · WORK BY FAITH'
+  document.title = p.name + ' · WALK BY FAITH'
   if (p.noPic) { photo.classList.add('nopic'); photo.textContent = p.icon || '✝' }
   else photo.style.backgroundImage = `url('${p.img}')`
   // Each profile words its give button its own way.
   const LABEL = { clay: 'Give ', glass: 'Send light · ', brutal: 'DONATE → ', editorial: 'Make a gift of ', deco: 'Give ', dawn: '♥ Donate Securely · ' }
   if (p.look === 'dawn') {
+    document.body.style.setProperty('--bandimg', `url('${p.img}')`)
     document.querySelector('.hero').insertAdjacentHTML('afterend', `<section class="why">
       <h2><span>Why Your Support Matters</span></h2>
       <div class="why-grid">

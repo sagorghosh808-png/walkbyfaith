@@ -66,7 +66,7 @@
           ${field('Webhook signing secret', 'stripe.webhookSecret', { secret: true, ph: 'whsec_…' })}</div>`)}
 
       ${block('🅿️', 'PayPal', 'paypal', `
-        <div class="fields">${field('Name shown at the top of PayPal checkout', 'paypal.brandName', { ph: 'WORK BY FAITH', wide: true })}</div>
+        <div class="fields">${field('Name shown at the top of PayPal checkout', 'paypal.brandName', { ph: 'WALK BY FAITH', wide: true })}</div>
         <h4 class="sub-h">PayPal accounts</h4>
         <p class="hint">Save up to ${MAX_PAYPAL_ACCOUNTS} accounts. Only the one switched on (●) receives new donations. Live mode needs Live credentials.</p>
         <div id="pplist">${paypalAccounts()}</div>`)}

@@ -1,4 +1,4 @@
-/* WORK BY FAITH admin — dark sci-fi HUD (data screen) */
+/* WALK BY FAITH admin — dark sci-fi HUD (data screen) */
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
 :root { --bg:#05070a; --line:rgba(255,255,255,.16); --line2:rgba(255,255,255,.35); --tx:#d9dee6; --dim:#7b8594; --acc:#ffa63d; --ok:#35e08a; --cy:#4fd8ff; --red:#ff4d5e; }
 * { box-sizing: border-box; }

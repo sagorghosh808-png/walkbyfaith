@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Invoice · WORK BY FAITH</title>
+<title>Invoice · WALK BY FAITH</title>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
@@ -59,10 +59,10 @@
   } else {
     const p = PROFILES.find((x) => x.id === g.profile) || { name: '?' }
     const d = new Date(g.at)
-    document.title = `Invoice #${g.id} · WORK BY FAITH`
+    document.title = `Invoice #${g.id} · WALK BY FAITH`
     paper.innerHTML = `
       <div class="head">
-        <div class="brand">✝ WORK BY FAITH<small>Faith media ministry</small></div>
+        <div class="brand">✝ WALK BY FAITH<small>Faith media ministry</small></div>
         <div class="title"><h1>INVOICE</h1><p>#WBF-${g.id}</p><p>${d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p></div>
       </div>
       ${isDone(g) ? '<div class="stamp">PAID</div>' : '<div class="stamp pend">PENDING</div>'}
