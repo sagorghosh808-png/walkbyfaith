@@ -21,6 +21,7 @@
     </nav>
     <div class="right">
       <span class="led"></span><span class="lcd" id="clock">00:00</span>
+      <button class="gel" id="chpass">🔑 Password</button>
       <button class="gel" id="logout" hidden>Log out</button>
     </div>
   </div>
@@ -182,6 +183,17 @@
     lpass.value = ''; start()
   }
   lpass.onkeydown = (e) => { if (e.key === 'Enter') lbtn.click() }
+  chpass.onclick = async () => {
+    const cur = prompt('Current password'); if (cur === null) return
+    const { data: u } = await sb.auth.getUser()
+    const chk = await sb.auth.signInWithPassword({ email: u.user.email, password: cur })
+    if (chk.error) return alert('Current password is wrong.')
+    const nw = prompt('New password (at least 10 characters)'); if (nw === null) return
+    if (nw.length < 10) return alert('Use at least 10 characters.')
+    if (prompt('Type the new password again') !== nw) return alert('The two passwords don’t match.')
+    const { error } = await sb.auth.updateUser({ password: nw })
+    alert(error ? 'Not changed: ' + error.message : 'Password changed ✓')
+  }
   logout.onclick = async () => { await sb.auth.signOut(); location.reload() }
 
   // ---------- gifts ----------
