@@ -1,0 +1,90 @@
+/* DAWN look: warm sunrise ministry (serif, gold, photo banner) */
+@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap');
+body[data-look="dawn"] .blob { display:none; }
+body[data-look="dawn"] {
+  --bg:#FBF5EC; --card:#FFFDF9; --ink:#14213D; --muted:#5B5246; --a1:#E0A93B; --a2:#B8861B;
+  background: linear-gradient(180deg,#FFF7EA 0%,#FBF1E2 60%,#F6E7D0 100%); color:var(--ink); font-family:'Libre Baskerville', Georgia, serif;
+}
+body[data-look="dawn"] .wrap { max-width:1000px; padding-top:18px; }
+body[data-look="dawn"] h1, body[data-look="dawn"] h2, body[data-look="dawn"] .brand { font-family:'Libre Baskerville', Georgia, serif; color:var(--ink); }
+body[data-look="dawn"] .brand { font-size:1.5rem; text-decoration:none; }
+body[data-look="dawn"] .brand::after { content:"Share · Teach · Inspire"; display:block; font:italic 400 .8rem 'Libre Baskerville'; color:var(--a2); margin-top:2px; }
+body[data-look="dawn"] .clay, body[data-look="dawn"] .clay-in { box-shadow:none; border-radius:0; background:none; }
+body[data-look="dawn"] .chip { background:linear-gradient(180deg,#E8B54A,#B8861B); color:#fff; border-radius:12px; padding:10px 20px; box-shadow:0 6px 16px -6px rgba(150,100,10,.6); text-decoration:none; }
+body[data-look="dawn"] .chip::before { content:"♥ "; }
+body[data-look="dawn"] .hero { position:relative; min-height:440px; padding:56px 44px; text-align:left; overflow:hidden; border-radius:4px; display:flex; align-items:center; }
+body[data-look="dawn"] .hero .photo { position:absolute; inset:0; width:auto; height:auto; margin:0; border:0; border-radius:0; box-shadow:none; background-size:cover; background-position:center; }
+body[data-look="dawn"] .hero .photo::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(20,28,45,.88) 0%, rgba(20,28,45,.55) 45%, rgba(255,180,80,.05) 100%); }
+body[data-look="dawn"] .hero .txt { position:relative; max-width:520px; }
+body[data-look="dawn"] .hero h1 { color:#fff; font-size:3.2rem; line-height:1.1; }
+body[data-look="dawn"] .hero h1::after { content:""; display:block; width:90px; height:2px; background:var(--a1); margin:18px 0; }
+body[data-look="dawn"] .hero .tag { display:inline-block; background:none; box-shadow:none; color:#F2C866; font-style:italic; font-size:1.1rem; padding:0; }
+body[data-look="dawn"] .hero p { color:#F3EBDD; font-style:italic; font-weight:400; margin:12px 0 0; max-width:none; font-size:1.05rem; }
+body[data-look="dawn"] .hero .verse { color:#F2C866; }
+.why { text-align:center; padding:40px 10px 20px; }
+.why h2 { display:flex; align-items:center; gap:16px; justify-content:center; font-size:1.6rem; }
+.why h2::before, .why h2::after { content:""; width:70px; height:1px; background:var(--a2); }
+.why-grid { display:grid; grid-template-columns:repeat(4,1fr); margin-top:26px; }
+.why-grid div { padding:0 14px; border-right:1px solid rgba(184,134,27,.25); display:flex; flex-direction:column; align-items:center; gap:8px; }
+.why-grid div:last-child { border:0; }
+.why-grid i { font-style:normal; width:62px; height:62px; border:2px solid var(--a2); border-radius:50%; display:grid; place-items:center; font-size:1.5rem; color:var(--a2); }
+.why-grid b { font-size:1rem; }
+.why-grid small { color:var(--muted); line-height:1.5; }
+body[data-look="dawn"] .goal { margin:20px 0; padding:0 10px; font-weight:700; }
+body[data-look="dawn"] .track { height:10px; background:#EFE2CB; border-radius:10px; }
+body[data-look="dawn"] .fill { background:linear-gradient(90deg,#E8B54A,#B8861B); border-radius:10px; }
+body[data-look="dawn"] .give { background:#fff; border-radius:14px; padding:36px 40px; box-shadow:0 20px 50px -24px rgba(120,80,20,.45); border:1px solid #F0E2C8; }
+body[data-look="dawn"] .give h2 { text-align:center; font-size:1.9rem; }
+body[data-look="dawn"] .give h2::after { content:"Your gift helps us continue our mission of faith, hope, and love."; display:block; font:italic 400 .95rem 'Libre Baskerville'; color:var(--muted); margin-top:8px; }
+body[data-look="dawn"] .l { font-weight:700; color:var(--ink); }
+body[data-look="dawn"] .amt { background:#fff; border:1px solid #E5D6BC; border-radius:8px; font:700 1.3rem 'Libre Baskerville'; color:var(--ink); padding:16px; box-shadow:0 2px 6px rgba(0,0,0,.05); }
+body[data-look="dawn"] .amt.on { background:linear-gradient(180deg,#E8B54A,#C4911F); color:#fff; border-color:#B8861B; }
+body[data-look="dawn"] .f { background:#FFFDF8; border:1px solid #E5D6BC; border-radius:8px; font-family:'Libre Baskerville'; }
+body[data-look="dawn"] .method { background:#fff; border:1px solid #E5D6BC; border-radius:30px; font-weight:400; padding:12px; }
+body[data-look="dawn"] .method:has(input:checked) { outline:0; background:linear-gradient(180deg,#E8B54A,#C4911F); color:#fff; }
+body[data-look="dawn"] .bankbox { background:#FBF3E4; border-left:3px solid var(--a2); border-radius:6px; font-weight:400; }
+body[data-look="dawn"] .btn { background:linear-gradient(180deg,#E8B54A,#B8861B); color:#fff; border:0; border-radius:10px; font:700 1.2rem 'Libre Baskerville'; padding:16px; box-shadow:0 8px 20px -8px rgba(150,100,10,.7); }
+.powered { text-align:center; color:var(--muted); margin:10px 0 0; }
+.powered .pp { color:#1F3C88; font-style:italic; } .powered .st { color:#635BFF; }
+.band { margin:34px 0; padding:40px 30px; text-align:center; color:#F6E7C8; border-radius:4px;
+  background:linear-gradient(180deg, rgba(20,28,45,.65), rgba(20,28,45,.92)), url('img/golden-wings.jpg') center/cover; }
+.band p { font:italic 1.3rem/1.6 'Libre Baskerville'; margin:0 auto 22px; max-width:640px; }
+.trust { display:flex; gap:26px; justify-content:center; flex-wrap:wrap; font-size:.9rem; }
+.trust span + span { border-left:1px solid rgba(242,200,102,.4); padding-left:26px; }
+body[data-look="dawn"] .donors { background:#fff; border-radius:12px; padding:26px; border:1px solid #F0E2C8; }
+body[data-look="dawn"] .donor { border-bottom:1px solid #F0E2C8; }
+body[data-look="dawn"] .av { background:linear-gradient(180deg,#E8B54A,#B8861B); color:#fff; }
+body[data-look="dawn"] footer::before { content:"Walk in faith — spreading hope, one heart at a time."; display:block; font-style:italic; margin-bottom:8px; }
+body[data-look="dawn"] .modal .clay { background:#fff; border-radius:14px; }
+@media (max-width:700px) { .why-grid { grid-template-columns:1fr 1fr; row-gap:22px; } .why-grid div:nth-child(2) { border:0; } body[data-look="dawn"] .hero h1 { font-size:2.2rem; } body[data-look="dawn"] .hero { padding:40px 24px; } }
+.pcard[data-look="dawn"] { background:linear-gradient(180deg,#FFF7EA,#F6E7D0) !important; font-family:'Libre Baskerville', serif; color:#14213D; border-radius:10px; }
+
+/* ---- phone friendly (all profiles) ---- */
+.give > *, .amounts > *, .methods > * { min-width:0; }
+.amounts { grid-template-columns:repeat(3, minmax(0,1fr)) !important; }
+.f { width:100%; max-width:100%; }
+@media (max-width:600px) {
+  .wrap { padding-left:12px !important; padding-right:12px !important; }
+  .give, body[data-look="dawn"] .give { padding:22px 16px !important; }
+  .amounts { gap:8px !important; }
+  .amt { padding:12px 4px !important; font-size:1.05rem !important; }
+  .methods { grid-template-columns:repeat(2, minmax(0,1fr)) !important; gap:8px !important; }
+  .hero h1 { font-size:2rem !important; }
+  body[data-look="dawn"] .hero { min-height:300px; padding:30px 20px; }
+  body[data-look="dawn"] .give h2 { font-size:1.5rem; }
+  body[data-look="dawn"] .give h2::after { font-size:.82rem; }
+  .why { padding:24px 0 8px; }
+  .why h2 { font-size:1.15rem; gap:10px; }
+  .why h2::before, .why h2::after { width:28px; }
+  .why-grid { grid-template-columns:repeat(4, minmax(0,1fr)) !important; margin-top:14px; }
+  .why-grid div { padding:0 4px; gap:4px; border-right:1px solid rgba(184,134,27,.25) !important; }
+  .why-grid div:last-child { border:0 !important; }
+  .why-grid i { width:38px; height:38px; font-size:1rem; border-width:1.5px; }
+  .why-grid b { font-size:.68rem; line-height:1.25; }
+  .why-grid small { display:none; }
+  .band { padding:24px 16px; } .band p { font-size:1rem; }
+  .trust { gap:8px; font-size:.75rem; } .trust span + span { border:0; padding:0; }
+}
+@media (max-width:600px){ body[data-look="dawn"] .brand{font-size:1.1rem} body[data-look="dawn"] .chip{padding:8px 12px;font-size:.8rem} .why h2::before,.why h2::after{display:none} }
+
+section.goal[hidden] { display:none !important; }

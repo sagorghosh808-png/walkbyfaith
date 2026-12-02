@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice · WORK BY FAITH</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #E8EEF6; font-family: 'Source Sans 3', system-ui, sans-serif; color: #14213D; padding: 30px 16px; }
+  .bar { max-width: 760px; margin: 0 auto 16px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  .bar a, .bar button { font: 700 .95rem 'Source Sans 3'; padding: 10px 18px; border-radius: 10px; border: 1px solid #6B7A94;
+    background: linear-gradient(180deg, #fff, #DCE5F2); cursor: pointer; color: #14213D; text-decoration: none; }
+  .bar .main { background: linear-gradient(180deg, #3B7BEA, #1E4FA8); color: #fff; border-color: #163E85; }
+  .paper { max-width: 760px; margin: 0 auto; background: #FFFFFF; border-radius: 6px; padding: 48px 52px;
+    box-shadow: 0 1px 0 #fff inset, 0 20px 50px -20px rgba(20,33,61,.35); position: relative; overflow: hidden; }
+  .paper::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; background: linear-gradient(90deg, #14213D, #2F6BD8, #14213D); }
+  .head { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+  .brand { font: 700 1.6rem 'Lora', serif; letter-spacing: .05em; }
+  .brand small { display: block; font: 600 .85rem 'Source Sans 3'; color: #5B6B85; letter-spacing: 0; margin-top: 4px; }
+  .title { text-align: right; }
+  .title h1 { font: 700 2.2rem 'Lora', serif; margin: 0; color: #1E4FA8; letter-spacing: .08em; }
+  .title p { margin: 4px 0 0; font-weight: 600; color: #3C4A63; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 36px 0 30px; }
+  .k { font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #6B7A94; margin-bottom: 6px; }
+  .v { font-weight: 700; font-size: 1.05rem; line-height: 1.5; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #6B7A94; padding: 10px 0; border-bottom: 2px solid #14213D; }
+  td { padding: 16px 0; border-bottom: 1px solid #E3E8F0; font-weight: 600; vertical-align: top; }
+  .r { text-align: right; }
+  .total { display: flex; justify-content: flex-end; margin-top: 18px; }
+  .total div { min-width: 260px; }
+  .total p { display: flex; justify-content: space-between; margin: 6px 0; font-weight: 600; }
+  .total .big { font: 700 1.5rem 'Lora', serif; border-top: 2px solid #14213D; padding-top: 10px; margin-top: 10px; }
+  .stamp { position: absolute; right: 52px; top: 210px; transform: rotate(-12deg); border: 4px solid #2F7A3A; color: #2F7A3A;
+    font: 800 1.3rem 'Source Sans 3'; letter-spacing: .2em; padding: 6px 16px; border-radius: 8px; opacity: .75; }
+  .stamp.pend { border-color: #C98A00; color: #C98A00; }
+  .stamp.demo { border-color: #B3261E; color: #B3261E; top: 250px; right: 200px; font-size: .9rem; }
+  .msg { margin-top: 28px; padding: 16px 20px; background: #EEF3FA; border-left: 4px solid #2F6BD8; font-style: italic; }
+  .foot { margin-top: 40px; text-align: center; color: #5B6B85; font-size: .88rem; line-height: 1.6; }
+  .none { text-align: center; padding: 60px 20px; font-weight: 700; }
+  @media (max-width: 600px) { .paper { padding: 34px 22px; } .grid { grid-template-columns: 1fr; } .title { text-align: left; } .stamp { display: none; } }
+  @media print { body { background: #fff; padding: 0; } .bar { display: none; } .paper { box-shadow: none; max-width: none; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="javascript:history.back()">← Back</a>
+  <a href="admin.html">Admin</a>
+  <button class="main" onclick="print()">🖨 Print / Save PDF</button>
+</div>
+<div class="paper" id="paper"></div>
+
+<script src="assets/app.js"></script>
+<script>
+  const id = Number(new URLSearchParams(location.search).get('id'))
+  const g = getGifts().find((x) => x.id === id)
+  if (!g) {
+    paper.innerHTML = '<p class="none">Invoice not found. Gifts are saved in the browser where they were made.</p>'
+  } else {
+    const p = PROFILES.find((x) => x.id === g.profile) || { name: '?' }
+    const d = new Date(g.at)
+    document.title = `Invoice #${g.id} · WORK BY FAITH`
+    paper.innerHTML = `
+      <div class="head">
+        <div class="brand">✝ WORK BY FAITH<small>Faith media ministry</small></div>
+        <div class="title"><h1>INVOICE</h1><p>#WBF-${g.id}</p><p>${d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p></div>
+      </div>
+      ${isDone(g) ? '<div class="stamp">PAID</div>' : '<div class="stamp pend">PENDING</div>'}
+      <div class="stamp demo">DEMO · NO REAL PAYMENT</div>
+      <div class="grid">
+        <div><div class="k">Received from</div><div class="v">${esc(g.name)}<br>${flag(g.country)} ${countryName(g.country)}</div></div>
+        <div><div class="k">Payment</div><div class="v">${g.method}<br>${d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</div></div>
+      </div>
+      <table>
+        <thead><tr><th>Description</th><th class="r">Amount</th></tr></thead>
+        <tbody><tr><td>Voluntary gift to <b>${p.name}</b>${p.tag ? ' · ' + p.tag : ''}</td><td class="r">${money(g.amount)}</td></tr></tbody>
+      </table>
+      <div class="total"><div>
+        <p><span>Subtotal</span><span>${money(g.amount)}</span></p>
+        <p><span>Fees</span><span>${money(0)}</span></p>
+        <p class="big"><span>Total</span><span>${money(g.amount)}</span></p>
+      </div></div>
+      ${g.message ? `<div class="msg">“${esc(g.message)}”</div>` : ''}
+      <div class="foot">Thank you for your generous gift. 🙏<br>This is a voluntary donation and not a purchase of goods or services.</div>`
+  }
+</script>
+</body>
+</html>

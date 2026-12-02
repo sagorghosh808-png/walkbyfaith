@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WORK BY FAITH</title>
+<link rel="stylesheet" href="assets/clay.css">
+<link rel="stylesheet" href="assets/themes.css">
+<link rel="stylesheet" href="assets/dawn.css">
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="index.html">✝ WORK BY FAITH</a>
+    <a class="chip clay" href="index.html">All profiles</a>
+  </header>
+
+  <section class="hero clay">
+    <div class="photo" id="photo"></div>
+    <div class="txt">
+      <h1 id="pname"></h1>
+      <span class="tag clay-in" id="tag"></span>
+      <p id="about"></p>
+      <p class="verse" id="verse"></p>
+    </div>
+  </section>
+
+  <section class="goal clay">
+    <div class="goal-top"><span id="raised"></span><span id="goal"></span></div>
+    <div class="track clay-in"><div class="fill" id="fill" style="width:0"></div></div>
+  </section>
+
+  <form class="give clay" id="form">
+    <h2>Give with love</h2>
+    <div>
+      <label class="l">Choose an amount</label>
+      <div class="amounts" id="amounts"></div>
+    </div>
+    <div>
+      <label class="l" for="amount">Amount (USD)</label>
+      <input class="f clay-in" id="amount" type="number" min="1" max="10000" step="0.01" value="25" required>
+    </div>
+    <div>
+      <label class="l" for="dname">Your name</label>
+      <input class="f clay-in" id="dname" maxlength="40" placeholder="Enter your name">
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="anon"> Give anonymously</label>
+    </div>
+    <div>
+      <label class="l">Payment method</label>
+      <div class="methods" id="methods"></div>
+      <div class="bankbox clay-in" id="bankbox" hidden></div>
+    </div>
+    <div>
+      <label class="l" for="msg">Message (optional)</label>
+      <textarea class="f clay-in" id="msg" rows="3" maxlength="200" placeholder="Leave a kind word"></textarea>
+    </div>
+    <button class="btn" type="submit" id="go">Give $25</button>
+    <p class="note">🔒 Concept preview: no money is taken.</p>
+  </form>
+
+  <section class="donors clay">
+    <h2>Recent givers</h2>
+    <div id="list"></div>
+  </section>
+
+  <footer><a href="index.html">Home</a> · <a href="admin.html">Admin</a></footer>
+</div>
+
+<div class="modal" id="modal">
+  <div class="clay">
+    <div class="big">🙏</div>
+    <h2>Thank you!</h2>
+    <p id="thanks" style="font-weight:700;color:var(--muted)"></p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a class="btn" id="invlink" href="#">🧾 View invoice</a>
+      <button class="btn" onclick="modal.classList.remove('show')">Amen</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+  const id = Number(new URLSearchParams(location.search).get('id')) || 1
+  const p = PROFILES.find((x) => x.id === id) || PROFILES[0]
+  document.body.dataset.look = p.look
+  if (p.pal) document.body.dataset.pal = p.pal
+  document.title = p.name + ' · WORK BY FAITH'
+  if (p.noPic) { photo.classList.add('nopic'); photo.textContent = p.icon || '✝' }
+  else photo.style.backgroundImage = `url('${p.img}')`
+  // Each profile words its give button its own way.
+  const LABEL = { clay: 'Give ', glass: 'Send light · ', brutal: 'DONATE → ', editorial: 'Make a gift of ', deco: 'Give ', dawn: '♥ Donate Securely · ' }
+  if (p.look === 'dawn') {
+    document.querySelector('.hero').insertAdjacentHTML('afterend', `<section class="why">
+      <h2><span>Why Your Support Matters</span></h2>
+      <div class="why-grid">
+        <div><i>📖</i><b>Share the Gospel</b><small>Help us spread the good news of Jesus Christ.</small></div>
+        <div><i>▶</i><b>Create Inspirational Videos</b><small>Bring faith-based content to more people.</small></div>
+        <div><i>👥</i><b>Reach People Searching for Hope</b><small>Offer encouragement in a world that needs it.</small></div>
+        <div><i>♥</i><b>Keep It Free</b><small>Our content stays free for all.</small></div>
+      </div></section>`)
+    go.insertAdjacentHTML('afterend', '<p class="powered">Powered by <b class="pp">PayPal</b> | <b class="st">stripe</b></p>')
+    document.querySelector('.donors').insertAdjacentHTML('beforebegin', `<section class="band"><p>${esc(p.verse)}</p>
+      <div class="trust"><span>🛡 Secure &amp; Trusted Donations</span><span>🌍 Supporting faith communities</span><span>🤝 Transparent ministry</span></div></section>`)
+  }
+  pname.textContent = p.headline || p.name; tag.textContent = p.tag; about.textContent = p.about; verse.textContent = p.verse
+
+  const SRC = guessSource()
+  const AMOUNTS = [10, 25, 50, 100, 250, 500]
+  setTimeout(() => setBtn())
+  const gws = enabledGateways()
+  const st = getSettings()
+  methods.innerHTML = gws.map((g, i) => `<label class="method clay-in"><input type="radio" name="method" value="${g.label}"${i ? '' : ' checked'}>${g.icon} ${g.label}</label>`).join('')
+    || '<p class="note">No payment method is turned on yet.</p>'
+  const showBank = () => {
+    const sel = form.querySelector('input[name=method]:checked')
+    const v = sel && sel.value, b = st.bank, bn = st.binance, o = st.other
+    const box = {
+      'Bank transfer': `<b>🏦 Bank details</b><br>Account holder: ${esc(b.holder || '—')}<br>Bank: ${esc(b.bankName || '—')}<br>Account no.: ${esc(b.account || '—')}<br>IBAN: ${esc(b.iban || '—')}<br>SWIFT / BIC: ${esc(b.swift || '—')}<br><small>Send the transfer, then press the button so we can match it. Your invoice stays pending until it arrives.</small>`,
+      'Binance Pay': `<b>🪙 Pay with Binance</b><br>Binance Pay ID: <b>${esc(bn.payId || '—')}</b><br>or send ${esc(bn.network)} to:<br><code style="word-break:break-all">${esc(bn.wallet || '—')}</code><br><small>After sending, press the button so we can match your gift.</small>`,
+      Stripe: '<b>Stripe secure checkout</b><br>You will enter your card on Stripe’s secure page.',
+    }
+    if (o.name) box[o.name] = `<b>➕ ${esc(o.name)}</b><br>${esc(o.details || '')}`
+    bankbox.hidden = !box[v]
+    bankbox.innerHTML = box[v] || ''
+  }
+  methods.onchange = showBank; showBank()
+  amounts.innerHTML = AMOUNTS.map((a) => `<button type="button" class="amt${a === 25 ? ' on' : ''}" data-a="${a}">$${a}</button>`).join('')
+  const setBtn = () => { go.textContent = (LABEL[p.look] || 'Give ') + money(amount.value || 0) }
+  amounts.onclick = (e) => {
+    const b = e.target.closest('.amt'); if (!b) return
+    document.querySelectorAll('.amt').forEach((x) => x.classList.toggle('on', x === b))
+    amount.value = b.dataset.a; setBtn()
+  }
+  amount.oninput = () => { document.querySelectorAll('.amt').forEach((x) => x.classList.toggle('on', x.dataset.a === amount.value)); setBtn() }
+  anon.onchange = () => { dname.disabled = anon.checked }
+
+  function render() {
+    const gifts = getGifts().filter((g) => g.profile === p.id).sort((a, b) => b.at - a.at)
+    const total = goalSum(p, gifts)
+    document.querySelector('section.goal').hidden = p.showGoal === false
+    raised.textContent = money(total) + ' raised'
+    goal.textContent = 'Goal ' + money(p.goal)
+    requestAnimationFrame(() => { fill.style.width = Math.min(100, (total / p.goal) * 100) + '%' })
+    list.innerHTML = gifts.slice(0, 6).map((g) => `
+      <div class="donor clay-in">
+        <div class="av">${esc(g.name[0])}</div>
+        <div><b>${esc(g.name)}</b><small>${ago(g.at)}${g.message ? ' · “' + esc(g.message) + '”' : ''}</small></div>
+        <span class="m">${money(g.amount)}</span>
+      </div>`).join('') || '<p class="note">Be the first to give 💛</p>'
+  }
+  render()
+
+  form.onsubmit = (e) => {
+    e.preventDefault()
+    const amt = Number(amount.value)
+    if (!(amt >= 1 && amt <= 10000)) return amount.focus()
+    const who = anon.checked || !dname.value.trim() ? 'Anonymous' : dname.value.trim()
+    const sel = form.querySelector('input[name=method]:checked')
+    if (!sel) return alert('No payment method is turned on.')
+    const method = sel.value
+    const inv = addGift({ profile: p.id, name: who, amount: amt, method, message: msg.value.trim(), country: guessCountry(), source: SRC })
+    thanks.textContent = MANUAL.includes(method) || method === st.other.name
+      ? `Thank you! Your ${money(amt)} gift to ${p.name} is recorded as pending. It is confirmed once the transfer arrives. Invoice #${inv}.`
+      : `Your gift of ${money(amt)} to ${p.name} was received (demo). Invoice #${inv}.`
+    invlink.href = 'invoice.html?id=' + inv
+    modal.classList.add('show'); msg.value = ''; render()
+  }
+</script>
+</body>
+</html>

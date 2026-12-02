@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · WORK BY FAITH</title>
+<link rel="stylesheet" href="assets/hud.css?v=2">
+</head>
+<body>
+<header class="bar">
+  <div class="in">
+    <div class="logo"><span class="screw"></span>WORK BY FAITH <small>ADMIN</small></div>
+    <nav class="seg" id="tabs">
+      <button class="on" data-t="dash">Dashboard</button>
+      <button data-t="gifts">Gifts</button>
+      <button data-t="profiles">Profiles</button>
+      <button data-t="settings">Payment settings</button>
+    </nav>
+    <div class="right">
+      <span class="led"></span><span class="lcd" id="clock">00:00</span>
+      <a class="gel" href="index.html">View site</a>
+    </div>
+  </div>
+</header>
+
+<main class="desk">
+  <h1 class="engrave">Good day, Admin</h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="view" id="v-dash">
+    <div class="hud">
+      <div class="col">
+        <div class="stats">
+          <div class="panel hero"><span class="label">Total raised</span><b class="num brass" id="s-total"></b><span class="hint" id="s-count"></span></div>
+          <div class="panel"><span class="label">Last 24 h</span><b class="num" id="s-day"></b><span class="hint">today</span></div>
+          <div class="panel"><span class="label">Average gift</span><b class="num" id="s-avg"></b><span class="hint">per donor</span></div>
+          <div class="panel"><span class="label">Top profile</span><b class="num small" id="s-top"></b><span class="hint" id="s-topv"></span></div>
+        </div>
+        <div class="panel"><h2 class="label big">Profile goals</h2><div id="goals"></div></div>
+        <div class="panel"><h2 class="label big">Payment methods</h2><div class="gauges" id="gauges"></div></div>
+      </div>
+      <div class="col center">
+        <div class="panel globe-wrap"><canvas id="globe" width="900" height="900"></canvas><span class="globe-cap">LIVE DONOR MAP · WORK BY FAITH</span></div>
+      </div>
+      <div class="col">
+        <div class="panel"><h2 class="label big">Where gifts come from</h2><div id="geo"></div></div>
+        <div class="panel"><h2 class="label big">How donors found us</h2><div id="srcs"></div>
+          <p class="hint" style="margin-top:12px">Share links with <b>?src=facebook</b>, <b>?src=youtube</b>… to track each post.</p></div>
+      </div>
+    </div>
+    <div class="ticker" id="ticker"></div>
+  </section>
+
+  <section class="view" id="v-gifts" hidden>
+    <div class="panel">
+      <div class="row-head">
+        <h2 class="label big">All gifts</h2>
+        <div class="tools">
+          <input class="inset" id="q" placeholder="Search name or message…">
+          <select class="inset" id="pf"><option value="">All profiles</option></select>
+          <select class="inset" id="cf"><option value="">All countries</option></select>
+          <button class="gel" id="csv">Export CSV</button>
+        </div>
+      </div>
+      <div class="ledger"><table><thead><tr><th>#</th><th>Donor</th><th>Profile</th><th>Country</th><th>From</th><th>Method</th><th>Message</th><th>When</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-settings" hidden>
+    <div class="panel">
+      <h2 class="label big">Payment gateways</h2>
+      <div class="gw-list" id="settings-body"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-profiles" hidden>
+    <div class="cards" id="pcards"></div>
+    <p class="sub" style="text-align:center;margin-top:24px">
+      <button class="gel red" id="reset">Reset demo data</button>
+    </p>
+  </section>
+</main>
+
+<script src="assets/app.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id)
+  const pName = (id) => (PROFILES.find((p) => p.id === id) || {}).name || '?'
+
+  tabs.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return
+    tabs.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b))
+    document.querySelectorAll('.view').forEach((v) => (v.hidden = v.id !== 'v-' + b.dataset.t))
+  }
+  setInterval(() => ($('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })), 1000)
+  pf.innerHTML += PROFILES.map((p) => `<option value="${p.id}">${p.name}</option>`).join('')
+
+  function render() {
+    const all = getGifts().sort((a, b) => b.at - a.at)
+    const gifts = all.filter(isDone)
+    const pending = all.filter((g) => !isDone(g))
+    const total = gifts.reduce((s, g) => s + g.amount, 0)
+    const day = gifts.filter((g) => Date.now() - g.at < 864e5).reduce((s, g) => s + g.amount, 0)
+    const byP = PROFILES.map((p) => ({ ...p, sum: gifts.filter((g) => g.profile === p.id).reduce((s, g) => s + g.amount, 0) }))
+    const top = [...byP].sort((a, b) => b.sum - a.sum)[0]
+
+    $('sub').textContent = `${PROFILES.length} profiles · ${gifts.length} gifts · demo data saved in this browser`
+    $('s-total').textContent = money(total)
+    $('s-count').textContent = gifts.length + ' gifts' + (pending.length ? ` · ${pending.length} pending (${money(pending.reduce((x, g) => x + g.amount, 0))})` : '')
+    $('s-day').textContent = money(day)
+    $('s-avg').textContent = money(gifts.length ? total / gifts.length : 0)
+    $('s-top').textContent = top.name
+    $('s-topv').textContent = money(top.sum) + ' raised'
+
+    const tally = (key) => {
+      const m = {}
+      for (const g of gifts) { const k = g[key] || '?'; m[k] = m[k] || { k, sum: 0, n: 0 }; m[k].sum += g.amount; m[k].n++ }
+      return Object.values(m).sort((a, b) => b.sum - a.sum)
+    }
+    const geo = tally('country')
+    cf.innerHTML = '<option value="">All countries</option>' + geo.map((c) => `<option value="${c.k}"${cf.value === c.k ? ' selected' : ''}>${flag(c.k)} ${countryName(c.k)}</option>`).join('')
+    $('geo').innerHTML = geo.map((c, i) => `<div class="goal">
+        <div class="gl"><span><span class="rank">${i + 1}</span> ${flag(c.k)} ${countryName(c.k)}</span><span>${money(c.sum)} · ${c.n} gift${c.n > 1 ? 's' : ''} · ${Math.round((c.sum / total) * 100)}%</span></div>
+        <div class="groove"><i style="width:${(c.sum / geo[0].sum) * 100}%"></i></div></div>`).join('')
+    $('srcs').innerHTML = tally('source').map((c) => `<div class="src">
+        <span class="led-dot"></span><b>${SOURCES[c.k] || c.k}</b>
+        <span class="lcd">${Math.round((c.sum / total) * 100)}%</span><span class="hint">${money(c.sum)} · ${c.n}</span></div>`).join('')
+    $('sub').textContent += ` · ${geo.length} countries`
+    window.GEO = geo
+    $('ticker').innerHTML = all.slice(0, 6).map((g) => `<span><i></i><b>${esc(g.name)}</b> ${flag(g.country)} ${money(g.amount)} · ${ago(g.at)}</span>`).join('')
+
+    $('goals').innerHTML = byP.map((p) => {
+      const gs = goalSum(p, gifts), pct = Math.min(100, (gs / p.goal) * 100)
+      return `<div class="goal"><div class="gl"><span>${esc(p.name)}${p.showGoal === false ? ' <span class="badge">OFF</span>' : ''}</span><span>${money(gs)} / ${money(p.goal)}</span></div>
+        <div class="groove"><i style="width:${pct}%"></i></div></div>`
+    }).join('')
+
+    const methods = GATEWAYS.filter((g) => getSettings()[g.key].on || gifts.some((x) => x.method === g.label)).map((g) => g.label).map((m) => ({ m, v: gifts.filter((g) => g.method === m).reduce((s, g) => s + g.amount, 0) }))
+    $('gauges').innerHTML = methods.map(({ m, v }) => {
+      const pct = total ? v / total : 0
+      return `<div class="gauge"><div class="dial"><div class="needle" style="transform:rotate(${-90 + pct * 180}deg)"></div><div class="cap"></div></div>
+        <div class="lcd">${Math.round(pct * 100)}%</div><span class="label">${m}</span><span class="hint">${money(v)}</span></div>`
+    }).join('')
+
+    const q = $('q').value.toLowerCase(), f = Number(pf.value), cc = cf.value
+    $('rows').innerHTML = all.filter((g) => (!f || g.profile === f) && (!cc || g.country === cc) && (!q || (g.name + ' ' + g.message).toLowerCase().includes(q)))
+      .map((g) => `<tr><td>${g.id}</td><td><b>${esc(g.name)}</b></td><td>${pName(g.profile)}</td><td>${flag(g.country)} ${countryName(g.country)}</td><td>${SOURCES[g.source] || '—'}</td><td>${g.method}</td>
+        <td class="msg">${esc(g.message || '—')}</td><td>${ago(g.at)}</td><td class="r"><b>${money(g.amount)}</b></td>
+        <td>${isDone(g) ? '<span class="badge on">COMPLETED</span>' : `<span class="badge pend">PENDING</span> <button class="gel sm" data-done="${g.id}">✓ Mark completed</button>`}</td><td><a class="gel sm" href="invoice.html?id=${g.id}">🧾 Invoice</a></td></tr>`).join('')
+
+    $('pcards').innerHTML = byP.map((p) => `<div class="panel pc">
+        <div class="frame"><div class="pic" style="background-image:url('${p.img}')"></div></div>
+        <h3 class="engrave-dark">${esc(p.name)}</h3><span class="hint">${esc(p.tag)}</span>
+        <b class="num small">${money(p.sum)}</b>
+        <div class="fields pedit" data-id="${p.id}">
+          <label class="wide">Name (admin + home card)<input class="inset" data-k="name" maxlength="40" value="${esc(p.name)}"></label>
+          <label class="wide">Big title on donor page<input class="inset" data-k="headline" maxlength="80" placeholder="Empty = show name" value="${esc(p.headline || '')}"></label>
+          <label class="wide">Tag line<input class="inset" data-k="tag" maxlength="50" value="${esc(p.tag)}"></label>
+          <label class="wide">About<textarea class="inset" data-k="about" rows="2" maxlength="200">${esc(p.about)}</textarea></label>
+          <label class="wide">Verse<input class="inset" data-k="verse" maxlength="140" value="${esc(p.verse)}"></label>
+          <label class="wide">Goal (USD)<input class="inset" data-k="goal" type="number" min="1" value="${p.goal}"></label>
+          <div class="wide goalctl"><span class="label">Goal bar on page</span>
+            <label class="toggle"><input type="checkbox" data-gon="${p.id}"${p.showGoal === false ? '' : ' checked'}><span></span></label>
+            <span class="hint">${money(goalSum(p, gifts))} counted${p.goalFrom ? ' since ' + new Date(p.goalFrom).toLocaleDateString() : ''}</span>
+            <button class="gel sm red" data-greset="${p.id}">↺ Reset goal</button></div>
+        </div>
+        <div class="save-row"><button class="gel gold" data-psave="${p.id}">Save</button><a class="gel" href="profile.html?id=${p.id}">Open page</a></div></div>`).join('')
+  }
+  $('rows').onclick = (e) => {
+    const id = Number(e.target.dataset.done); if (!id) return
+    if (confirm('Mark gift #' + id + ' as completed? Do this only after the money has arrived.')) { setGiftStatus(id, 'completed'); render() }
+  }
+  $('pcards').onchange = (e) => {
+    const id = Number(e.target.dataset.gon); if (!id) return
+    saveProfile(id, { showGoal: e.target.checked }); render()
+  }
+  $('pcards').onclick = (e) => {
+    const rid = Number(e.target.dataset.greset)
+    if (rid) { if (confirm('Reset goal progress to $0? Old gifts stay saved, they just stop counting toward the goal.')) { saveProfile(rid, { goalFrom: Date.now() }); render() } return }
+    const id = Number(e.target.dataset.psave); if (!id) return
+    const box = document.querySelector(`.pedit[data-id="${id}"]`), d = {}
+    box.querySelectorAll('[data-k]').forEach((i) => (d[i.dataset.k] = i.dataset.k === 'goal' ? Math.max(1, Number(i.value) || 1) : i.value.trim()))
+    if (!d.name) return alert('Name cannot be empty.')
+    saveProfile(id, d); render(); alert('Saved ✓ Refresh the donor page to see it.')
+  }
+  $('q').oninput = render; pf.onchange = render; cf.onchange = render
+  $('reset').onclick = () => { if (confirm('Reset all demo gifts?')) { localStorage.removeItem(STORE); render() } }
+  $('csv').onclick = () => {
+    const rows = [['id', 'donor', 'profile', 'country', 'source', 'method', 'amount', 'message', 'date']]
+      .concat(getGifts().map((g) => [g.id, g.name, pName(g.profile), countryName(g.country), SOURCES[g.source] || '', g.method, g.amount, g.message, new Date(g.at).toISOString()]))
+    const blob = new Blob([rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' })
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'work-by-faith-gifts.csv'; a.click()
+  }
+  addEventListener('storage', render)
+  render()
+</script>
+<script src="assets/settings.js"></script>
+<script src="assets/globe.js"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+/* WORK BY FAITH: claymorphism. Puffy pastel shapes: big radius, a soft
+   drop shadow outside and two inner shadows (light top-left, darker
+   bottom-right). Each profile picks a palette with body[data-look]. */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Baloo+2:wght@600;700;800&display=swap');
+
+:root, [data-look="clay"] {
+  --bg: #FFE9DE; --card: #FFF4EE; --soft: #FFE0CF; --ink: #3B1E14; --muted: #84553F;
+  --a1: #FF9A76; --a2: #E8573A; --shadow: rgba(214,110,80,.45); --inner: rgba(214,120,90,.28);
+  --blob1: #FFC2A8; --blob2: #FFD6A0; --r: 36px; --tile: 22px; --photo: 50%;
+}
+[data-pal="mint"] {
+  --bg: #DDF3E9; --card: #F0FBF6; --soft: #D2EFE2; --ink: #123A2C; --muted: #3F6B5A;
+  --a1: #6FD3A8; --a2: #2E9E72; --shadow: rgba(60,150,110,.40); --inner: rgba(60,150,110,.25);
+  --blob1: #B8EBD3; --blob2: #CFF3E2; --photo: 30%;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+  font-family: 'Nunito', system-ui, sans-serif; overflow-x: hidden;
+}
+h1, h2, h3, .brand { font-family: 'Baloo 2', 'Nunito', sans-serif; line-height: 1.1; margin: 0; }
+a { color: inherit; }
+
+.clay {
+  background: var(--card); border-radius: var(--r);
+  box-shadow: 18px 18px 40px -10px var(--shadow), -10px -10px 30px -12px #fff,
+    inset 6px 6px 14px rgba(255,255,255,.8), inset -8px -8px 18px var(--inner);
+}
+.clay-in { background: var(--soft); box-shadow: inset 5px 5px 12px var(--inner), inset -5px -5px 12px rgba(255,255,255,.85); }
+.btn {
+  border: 0; cursor: pointer; font: 800 1.05rem 'Nunito', sans-serif; color: #fff;
+  padding: 16px 28px; border-radius: 999px; background: linear-gradient(145deg, var(--a1), var(--a2));
+  box-shadow: 10px 14px 26px -10px var(--shadow), inset 5px 5px 10px rgba(255,255,255,.45), inset -6px -6px 12px rgba(0,0,0,.18);
+  transition: transform .2s cubic-bezier(.34,1.56,.64,1); text-decoration: none; display: inline-block; text-align: center;
+}
+.btn:hover { transform: translateY(-3px) scale(1.02); }
+.btn:active { transform: scale(.96); }
+
+.blob { position: fixed; border-radius: 50%; z-index: -1; pointer-events: none;
+  box-shadow: inset 12px 12px 26px rgba(255,255,255,.6), inset -14px -14px 30px var(--inner), 20px 30px 60px -20px var(--shadow);
+  animation: float 9s ease-in-out infinite; }
+.blob.b1 { width: 280px; height: 280px; top: -80px; left: -90px; background: var(--blob1); }
+.blob.b2 { width: 200px; height: 200px; bottom: -60px; right: -60px; background: var(--blob2); animation-delay: -4s; }
+.blob.b3 { width: 90px; height: 90px; top: 40%; right: 6%; background: var(--blob1); animation-delay: -2s; }
+@keyframes float { 50% { transform: translateY(-18px) rotate(6deg); } }
+
+.wrap { max-width: 620px; margin: 0 auto; padding: 28px 20px 60px; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+.brand { font-size: 1.35rem; font-weight: 800; letter-spacing: .02em; text-decoration: none; }
+.chip { font-size: .8rem; font-weight: 800; padding: 8px 14px; border-radius: 999px; text-decoration: none; }
+
+/* Profile hero */
+.hero { padding: 30px 26px; text-align: center; }
+.photo { width: 150px; height: 150px; margin: 0 auto 18px; border-radius: var(--photo); border: 8px solid var(--card);
+  background: center 25% / cover no-repeat; box-shadow: 14px 16px 30px -10px var(--shadow), inset -5px -5px 10px var(--inner); }
+.hero h1 { font-size: 2.6rem; }
+.tag { display: inline-block; margin: 10px 0 12px; font-weight: 800; font-size: .85rem; padding: 6px 14px; border-radius: 999px; }
+.hero p { color: var(--muted); font-weight: 600; line-height: 1.6; margin: 0 auto; max-width: 440px; }
+.verse { font-style: italic; margin-top: 14px !important; font-size: .95rem; }
+
+.goal { padding: 22px 26px; margin-top: 24px; }
+.goal-top { display: flex; justify-content: space-between; font-weight: 800; margin-bottom: 12px; }
+.track { height: 22px; border-radius: 999px; padding: 4px; }
+.fill { height: 100%; border-radius: 999px; background: linear-gradient(145deg, var(--a1), var(--a2));
+  box-shadow: inset 3px 3px 5px rgba(255,255,255,.5), inset -3px -3px 6px rgba(0,0,0,.15); transition: width 1s ease; }
+
+form.give { padding: 28px 26px; margin-top: 24px; display: grid; gap: 20px; }
+form.give h2 { font-size: 1.6rem; text-align: center; }
+label.l { display: block; font-weight: 800; font-size: .9rem; margin-bottom: 8px; }
+.amounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.amt { border: 0; cursor: pointer; height: 62px; border-radius: var(--tile); font: 900 1.2rem 'Nunito', sans-serif;
+  color: var(--ink); background: var(--soft);
+  box-shadow: 8px 10px 20px -8px var(--shadow), inset 5px 5px 10px rgba(255,255,255,.8), inset -6px -6px 12px var(--inner);
+  transition: transform .2s cubic-bezier(.34,1.56,.64,1); }
+.amt:hover { transform: translateY(-3px); }
+.amt.on { color: #fff; background: linear-gradient(145deg, var(--a1), var(--a2)); transform: scale(1.06);
+  box-shadow: 10px 14px 24px -8px var(--shadow), inset 5px 5px 10px rgba(255,255,255,.45), inset -6px -6px 12px rgba(0,0,0,.18); }
+input.f, textarea.f, select.f { width: 100%; border: 0; outline: none; padding: 15px 18px; border-radius: 20px;
+  font: 700 1rem 'Nunito', sans-serif; color: var(--ink); }
+input.f:focus, textarea.f:focus { box-shadow: inset 5px 5px 12px var(--inner), inset -5px -5px 12px #fff, 0 0 0 3px var(--a1); }
+.methods { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.method { cursor: pointer; padding: 16px; border-radius: 22px; font-weight: 800; text-align: center; }
+.method input { display: none; }
+.method:has(input:checked) { outline: 3px solid var(--a2); }
+.check { display: flex; gap: 10px; align-items: center; font-weight: 700; color: var(--muted); }
+.note { text-align: center; font-size: .82rem; color: var(--muted); font-weight: 700; margin: 0; }
+
+.donors { padding: 26px; margin-top: 24px; }
+.donors h2 { font-size: 1.5rem; margin-bottom: 16px; }
+.donor { display: flex; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 20px; margin-bottom: 12px; }
+.av { width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0; display: grid; place-items: center; font-weight: 900; color: #fff;
+  background: linear-gradient(145deg, var(--a1), var(--a2)); box-shadow: inset 3px 3px 6px rgba(255,255,255,.45), inset -3px -3px 6px rgba(0,0,0,.18); }
+.donor b { display: block; } .donor small { color: var(--muted); font-weight: 700; }
+.donor .m { margin-left: auto; font-weight: 900; }
+
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.25); display: none; place-items: center; padding: 20px; z-index: 9; }
+.modal.show { display: grid; }
+.modal .clay { padding: 34px; text-align: center; max-width: 380px; animation: pop .4s cubic-bezier(.34,1.56,.64,1); }
+.modal .big { font-size: 3.4rem; }
+@keyframes pop { from { transform: scale(.7); opacity: 0; } }
+
+footer { text-align: center; margin-top: 36px; font-weight: 700; color: var(--muted); font-size: .9rem; }
+footer a { margin: 0 8px; }
+
+/* Home grid */
+.cards { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.pcard { padding: 14px; text-decoration: none; transition: transform .25s cubic-bezier(.34,1.56,.64,1); display: block; }
+.pcard:hover { transform: translateY(-6px) rotate(-1deg); }
+.pcard .pic { height: 170px; border-radius: calc(var(--r) - 12px); background: center 25% / cover; }
+.pcard .t { padding: 14px 8px 6px; }
+.pcard h3 { font-size: 1.4rem; }
+.pcard p { margin: 4px 0 0; color: var(--muted); font-weight: 700; font-size: .9rem; }
+
+/* =================================================================
+   Each profile gets its own layout and button style.
+   ================================================================= */
+
+/* No picture: a big clay badge with an icon instead (Profile 2). */
+.photo.nopic, .pic.nopic { display: grid; place-items: center; font-size: 4.2rem; background: linear-gradient(145deg, var(--a1), var(--a2)); }
+.pic.nopic { font-size: 5rem; }
+
+/* -- Profile 1 (peach): the classic one. Centred, round coins in 3x2,
+   a wide pill button with a soft glow. */
+[data-look="clay"] .btn { width: 100%; font-size: 1.15rem; padding: 18px; }
+
+.bankbox { margin-top: 12px; padding: 16px 18px; border-radius: 20px; font-weight: 700; line-height: 1.7; }
+.methods { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
