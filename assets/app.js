@@ -14,7 +14,7 @@ const PROFILES = [
   { id: 4, name: 'Profile 4', tag: 'Harvest of Hope', img: 'assets/img/archangel.jpg', look: 'dawn', pal: 'ocean',
     verse: '“Whoever sows generously will also reap generously.” 2 Corinthians 9:6',
     about: 'Encouragement about giving, gratitude and growing in kindness.', goal: 1200 },
-  { id: 5, name: 'Profile 5', tag: 'Wings of Faith', img: 'assets/img/golden-wings.jpg', look: 'dawn',
+  { id: 5, name: 'Profile 5', tag: 'Wings of Faith', img: 'assets/img/trumpet-angel.jpg', look: 'dawn',
     verse: '“They will soar on wings like eagles.” Isaiah 40:31',
     about: 'Uplifting messages for hard days: strength, courage and new beginnings.', goal: 2500 },
 ]
