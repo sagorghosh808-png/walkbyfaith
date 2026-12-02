@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Admin · WALK BY FAITH</title>
-<link rel="stylesheet" href="assets/hud.css?v=2">
+<link rel="stylesheet" href="assets/hud.css?v=3">
 </head>
 <body>
 <header class="bar">
   <div class="in">
     <div class="logo"><span class="screw"></span>WALK BY FAITH <small>ADMIN</small></div>
-    <nav class="seg" id="tabs">
+    <nav class="seg" id="tabs" hidden>
       <button class="on" data-t="dash">Dashboard</button>
+      <button data-t="traffic">Traffic</button>
       <button data-t="gifts">Gifts</button>
       <button data-t="monthly">Monthly</button>
       <button data-t="profiles">Profiles</button>
@@ -19,12 +21,22 @@
     </nav>
     <div class="right">
       <span class="led"></span><span class="lcd" id="clock">00:00</span>
-      <a class="gel" href="index.html">View site</a>
+      <button class="gel" id="logout" hidden>Log out</button>
     </div>
   </div>
 </header>
 
 <main class="desk">
+  <section id="login" class="lockbox" hidden>
+    <div class="padlock">🔒</div>
+    <h3 class="engrave-dark">Admin login</h3>
+    <input class="inset" type="email" id="lemail" placeholder="Email" autocomplete="username">
+    <input class="inset" type="password" id="lpass" placeholder="Password" autocomplete="current-password">
+    <button class="gel gold" id="lbtn">Log in</button>
+    <p class="err" id="lerr"></p>
+  </section>
+
+  <div id="app" hidden>
   <h1 class="engrave">Good day, Admin</h1>
   <p class="sub" id="sub"></p>
 
@@ -34,7 +46,7 @@
         <div class="stats">
           <div class="panel hero"><span class="label">Total raised</span><b class="num brass" id="s-total"></b><span class="hint" id="s-count"></span></div>
           <div class="panel"><span class="label">Last 24 h</span><b class="num" id="s-day"></b><span class="hint">today</span></div>
-          <div class="panel"><span class="label">Average gift</span><b class="num" id="s-avg"></b><span class="hint">per donor</span></div>
+          <div class="panel"><span class="label">Average gift</span><b class="num" id="s-avg"></b><span class="hint">per payment</span></div>
           <div class="panel"><span class="label">Top profile</span><b class="num small" id="s-top"></b><span class="hint" id="s-topv"></span></div>
         </div>
         <div class="panel"><h2 class="label big">Profile goals</h2><div id="goals"></div></div>
@@ -52,6 +64,28 @@
     <div class="ticker" id="ticker"></div>
   </section>
 
+  <section class="view" id="v-traffic" hidden>
+    <div class="row-head" style="margin-bottom:14px">
+      <h2 class="label big" style="margin:0">📈 Traffic</h2>
+      <select class="inset" id="trange">
+        <option value="1">Last 24 hours</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option>
+      </select>
+    </div>
+    <div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px">
+      <div class="panel hero"><span class="label">Page views</span><b class="num brass" id="t-views"></b><span class="hint">all visits</span></div>
+      <div class="panel"><span class="label">Visitors</span><b class="num" id="t-uniq"></b><span class="hint">different people</span></div>
+      <div class="panel"><span class="label">Donations</span><b class="num" id="t-gifts"></b><span class="hint">in this period</span></div>
+      <div class="panel"><span class="label">Conversion</span><b class="num" id="t-conv"></b><span class="hint">visitors who gave</span></div>
+    </div>
+    <div class="panel" style="margin-bottom:18px"><h2 class="label big">Visits per day</h2><div class="bars" id="t-days"></div></div>
+    <div class="two">
+      <div class="panel"><h2 class="label big">Visits per profile</h2><div id="t-prof"></div></div>
+      <div class="panel"><h2 class="label big">Where visitors come from</h2><div id="t-src"></div></div>
+    </div>
+    <div class="panel" style="margin-top:18px"><h2 class="label big">Visitor countries</h2><div id="t-geo"></div>
+      <p class="hint" style="margin-top:10px">Country is guessed from the visitor's browser language.</p></div>
+  </section>
+
   <section class="view" id="v-gifts" hidden>
     <div class="panel">
       <div class="row-head">
@@ -60,6 +94,7 @@
           <input class="inset" id="q" placeholder="Search name or message…">
           <select class="inset" id="pf"><option value="">All profiles</option></select>
           <select class="inset" id="cf"><option value="">All countries</option></select>
+          <select class="inset" id="sf"><option value="">All status</option><option value="completed">Completed</option><option value="pending">Pending</option><option value="failed">Failed</option></select>
           <button class="gel" id="csv">Export CSV</button>
         </div>
       </div>
@@ -76,8 +111,8 @@
     </div>
     <div class="panel">
       <h2 class="label big">♻ Monthly donors</h2>
-      <div class="ledger"><table><thead><tr><th>#</th><th>Donor</th><th>Profile</th><th>Country</th><th>Method</th><th class="r">Per month</th><th>Started</th><th>Months</th><th class="r">Total</th><th>Next charge</th><th>Status</th><th></th></tr></thead><tbody id="mrows"></tbody></table></div>
-      <p class="hint" style="margin-top:12px">Demo: months are counted from the start date. With real Stripe / PayPal, each month's charge will come from their webhook.</p>
+      <div class="ledger"><table><thead><tr><th>#</th><th>Donor</th><th>Profile</th><th>Country</th><th>Method</th><th class="r">Per month</th><th>Started</th><th>Months paid</th><th class="r">Total</th><th>Next charge</th><th>Status</th><th></th></tr></thead><tbody id="mrows"></tbody></table></div>
+      <p class="hint" style="margin-top:12px">Each month's payment arrives from Stripe / PayPal automatically. Cancel stops it at Stripe / PayPal too.</p>
     </div>
   </section>
 
@@ -90,95 +125,155 @@
 
   <section class="view" id="v-profiles" hidden>
     <div class="cards" id="pcards"></div>
-    <p class="sub" style="text-align:center;margin-top:24px">
-      <button class="gel red" id="reset">Reset demo data</button>
-    </p>
   </section>
+  </div>
 </main>
 
-<script src="assets/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/app.js?v=6"></script>
 <script>
   const $ = (id) => document.getElementById(id)
-  const pName = (id) => (PROFILES.find((p) => p.id === id) || {}).name || '?'
+  const pName = (id) => { const p = PROFILES.find((x) => x.id === id); return p ? p.headline || p.name : '?' }
+  const ts = (g) => new Date(g.created_at).getTime()
+  const dDay = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  let ALL = [], VISITS = []
 
   tabs.onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return
     tabs.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b))
     document.querySelectorAll('.view').forEach((v) => (v.hidden = v.id !== 'v-' + b.dataset.t))
+    if (b.dataset.t === 'traffic') loadTraffic()
   }
   setInterval(() => ($('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })), 1000)
-  pf.innerHTML += PROFILES.map((p) => `<option value="${p.id}">${p.name}</option>`).join('')
+
+  // ---------- login ----------
+  async function isAdmin() {
+    const { data } = await sb.rpc('is_admin')
+    return data === true
+  }
+  async function start() {
+    const { data } = await sb.auth.getSession()
+    if (data.session && await isAdmin()) {
+      login.hidden = true; app.hidden = false; tabs.hidden = false; logout.hidden = false
+      await loadSite()
+      pf.innerHTML = '<option value="">All profiles</option>' + PROFILES.map((p) => `<option value="${p.id}">${esc(pName(p.id))}</option>`).join('')
+      await loadGifts()
+      window.dispatchEvent(new Event('wbf-ready'))
+    } else {
+      if (data.session) { await sb.auth.signOut(); lerr.textContent = 'This account is not an admin.' }
+      login.hidden = false; app.hidden = true; tabs.hidden = true; logout.hidden = true
+    }
+  }
+  lbtn.onclick = async () => {
+    lerr.textContent = ''
+    const { error } = await sb.auth.signInWithPassword({ email: lemail.value.trim(), password: lpass.value })
+    if (error) return (lerr.textContent = error.message)
+    lpass.value = ''; start()
+  }
+  lpass.onkeydown = (e) => { if (e.key === 'Enter') lbtn.click() }
+  logout.onclick = async () => { await sb.auth.signOut(); location.reload() }
+
+  // ---------- gifts ----------
+  async function loadGifts() {
+    const rows = []
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await sb.from('gifts').select('*').order('created_at', { ascending: false }).range(from, from + 999)
+      if (error) { alert(error.message); break }
+      rows.push(...data); if (data.length < 1000) break
+    }
+    ALL = rows.map((g) => ({ ...g, amount: Number(g.amount) }))
+    render()
+  }
 
   function render() {
-    const all = getGifts().sort((a, b) => b.at - a.at)
+    const all = ALL
     const gifts = all.filter(isDone)
-    const pending = all.filter((g) => !isDone(g))
-    const total = gifts.reduce((s, g) => s + g.amount * (g.monthly ? monthsPaid(g) : 1), 0)
-    const day = gifts.filter((g) => Date.now() - g.at < 864e5).reduce((s, g) => s + g.amount, 0)
+    const pending = all.filter((g) => g.status === 'pending')
+    const total = gifts.reduce((s, g) => s + g.amount, 0)
+    const day = gifts.filter((g) => Date.now() - ts(g) < 864e5).reduce((s, g) => s + g.amount, 0)
     const byP = PROFILES.map((p) => ({ ...p, sum: gifts.filter((g) => g.profile === p.id).reduce((s, g) => s + g.amount, 0) }))
     const top = [...byP].sort((a, b) => b.sum - a.sum)[0]
 
-    $('sub').textContent = `${PROFILES.length} profiles · ${gifts.length} gifts · demo data saved in this browser`
+    $('sub').textContent = `${PROFILES.length} profiles · ${gifts.length} payments`
     $('s-total').textContent = money(total)
-    $('s-count').textContent = gifts.length + ' gifts' + (pending.length ? ` · ${pending.length} pending (${money(pending.reduce((x, g) => x + g.amount, 0))})` : '')
+    $('s-count').textContent = gifts.length + ' payments' + (pending.length ? ` · ${pending.length} pending (${money(pending.reduce((x, g) => x + g.amount, 0))})` : '')
     $('s-day').textContent = money(day)
     $('s-avg').textContent = money(gifts.length ? total / gifts.length : 0)
-    $('s-top').textContent = top.name
+    $('s-top').textContent = top.sum ? pName(top.id) : '—'
     $('s-topv').textContent = money(top.sum) + ' raised'
 
-    const tally = (key) => {
+    const tally = (list, key) => {
       const m = {}
-      for (const g of gifts) { const k = g[key] || '?'; m[k] = m[k] || { k, sum: 0, n: 0 }; m[k].sum += g.amount; m[k].n++ }
+      for (const g of list) { const k = g[key] || '?'; m[k] = m[k] || { k, sum: 0, n: 0 }; m[k].sum += g.amount || 1; m[k].n++ }
       return Object.values(m).sort((a, b) => b.sum - a.sum)
     }
-    const geo = tally('country')
-    cf.innerHTML = '<option value="">All countries</option>' + geo.map((c) => `<option value="${c.k}"${cf.value === c.k ? ' selected' : ''}>${flag(c.k)} ${countryName(c.k)}</option>`).join('')
+    const geo = tally(gifts, 'country')
+    const keep = cf.value
+    cf.innerHTML = '<option value="">All countries</option>' + geo.map((c) => `<option value="${c.k}">${flag(c.k)} ${countryName(c.k)}</option>`).join('')
+    cf.value = keep
     $('geo').innerHTML = geo.map((c, i) => `<div class="goal">
-        <div class="gl"><span><span class="rank">${i + 1}</span> ${flag(c.k)} ${countryName(c.k)}</span><span>${money(c.sum)} · ${c.n} gift${c.n > 1 ? 's' : ''} · ${Math.round((c.sum / total) * 100)}%</span></div>
-        <div class="groove"><i style="width:${(c.sum / geo[0].sum) * 100}%"></i></div></div>`).join('')
-    $('srcs').innerHTML = tally('source').map((c) => `<div class="src">
-        <span class="led-dot"></span><b>${SOURCES[c.k] || c.k}</b>
-        <span class="lcd">${Math.round((c.sum / total) * 100)}%</span><span class="hint">${money(c.sum)} · ${c.n}</span></div>`).join('')
+        <div class="gl"><span><span class="rank">${i + 1}</span> ${flag(c.k)} ${countryName(c.k)}</span><span>${money(c.sum)} · ${c.n} · ${Math.round((c.sum / total) * 100)}%</span></div>
+        <div class="groove"><i style="width:${(c.sum / geo[0].sum) * 100}%"></i></div></div>`).join('') || '<p class="hint">No gifts yet.</p>'
+    $('srcs').innerHTML = tally(gifts, 'source').map((c) => `<div class="src">
+        <span class="led-dot"></span><b>${SOURCES[c.k] || esc(c.k)}</b>
+        <span class="lcd">${Math.round((c.sum / total) * 100)}%</span><span class="hint">${money(c.sum)} · ${c.n}</span></div>`).join('') || '<p class="hint">No gifts yet.</p>'
     $('sub').textContent += ` · ${geo.length} countries`
     window.GEO = geo
-    $('ticker').innerHTML = all.slice(0, 6).map((g) => `<span><i></i><b>${esc(g.name)}</b> ${flag(g.country)} ${money(g.amount)} · ${ago(g.at)}</span>`).join('')
+    $('ticker').innerHTML = gifts.slice(0, 6).map((g) => `<span><i></i><b>${esc(g.name)}</b> ${flag(g.country)} ${money(g.amount)} · ${ago(g.created_at)}</span>`).join('')
 
-    $('goals').innerHTML = byP.map((p) => {
-      const gs = goalSum(p, gifts), pct = Math.min(100, (gs / p.goal) * 100)
-      return `<div class="goal"><div class="gl"><span>${esc(p.name)}${p.showGoal === false ? ' <span class="badge">OFF</span>' : ''}</span><span>${money(gs)} / ${money(p.goal)}</span></div>
+    $('goals').innerHTML = PROFILES.map((p) => {
+      const since = p.goalFrom || 0
+      const gs = gifts.filter((g) => g.profile === p.id && ts(g) >= since).reduce((s, g) => s + g.amount, 0)
+      const pct = Math.min(100, (gs / p.goal) * 100)
+      return `<div class="goal"><div class="gl"><span>${esc(pName(p.id))}${p.showGoal === false ? ' <span class="badge">OFF</span>' : ''}</span><span>${money(gs)} / ${money(p.goal)}</span></div>
         <div class="groove"><i style="width:${pct}%"></i></div></div>`
     }).join('')
 
-    const methods = GATEWAYS.filter((g) => getSettings()[g.key].on || gifts.some((x) => x.method === g.label)).map((g) => g.label).map((m) => ({ m, v: gifts.filter((g) => g.method === m).reduce((s, g) => s + g.amount, 0) }))
+    const methods = [...new Set(gifts.map((g) => g.method))].map((m) => ({ m, v: gifts.filter((g) => g.method === m).reduce((s, g) => s + g.amount, 0) }))
     $('gauges').innerHTML = methods.map(({ m, v }) => {
       const pct = total ? v / total : 0
       return `<div class="gauge"><div class="dial"><div class="needle" style="transform:rotate(${-90 + pct * 180}deg)"></div><div class="cap"></div></div>
-        <div class="lcd">${Math.round(pct * 100)}%</div><span class="label">${m}</span><span class="hint">${money(v)}</span></div>`
-    }).join('')
+        <div class="lcd">${Math.round(pct * 100)}%</div><span class="label">${esc(m)}</span><span class="hint">${money(v)}</span></div>`
+    }).join('') || '<p class="hint">No gifts yet.</p>'
 
-    const q = $('q').value.toLowerCase(), f = Number(pf.value), cc = cf.value
-    $('rows').innerHTML = all.filter((g) => (!f || g.profile === f) && (!cc || g.country === cc) && (!q || (g.name + ' ' + g.message).toLowerCase().includes(q)))
-      .map((g) => `<tr><td>${g.id}</td><td><b>${esc(g.name)}</b></td><td>${pName(g.profile)}</td><td>${flag(g.country)} ${countryName(g.country)}</td><td>${SOURCES[g.source] || '—'}</td><td>${g.method}${g.monthly ? ' <span class="badge live">♻ MONTHLY</span>' : ''}</td>
-        <td class="msg">${esc(g.message || '—')}</td><td>${ago(g.at)}</td><td class="r"><b>${money(g.amount)}</b></td>
-        <td>${isDone(g) ? '<span class="badge on">COMPLETED</span>' : `<span class="badge pend">PENDING</span> <button class="gel sm" data-done="${g.id}">✓ Mark completed</button>`}</td><td><a class="gel sm" href="invoice.html?id=${g.id}">🧾 Invoice</a></td></tr>`).join('')
+    const q = $('q').value.toLowerCase(), f = Number(pf.value), cc = cf.value, sv = sf.value
+    $('rows').innerHTML = all.filter((g) => (!f || g.profile === f) && (!cc || g.country === cc) && (!sv || g.status === sv) && (!q || (g.name + ' ' + g.message).toLowerCase().includes(q)))
+      .map((g) => `<tr><td>${g.id}</td><td><b>${esc(g.name)}</b></td><td>${esc(pName(g.profile))}</td><td>${flag(g.country)} ${countryName(g.country)}</td><td>${SOURCES[g.source] || '—'}</td>
+        <td>${esc(g.method)}${g.monthly ? ` <span class="badge live">♻ ${g.parent_id ? 'RENEWAL' : 'MONTHLY'}</span>` : ''}</td>
+        <td class="msg">${esc(g.message || '—')}</td><td>${ago(g.created_at)}</td><td class="r"><b>${money(g.amount)}</b></td>
+        <td>${g.status === 'completed' ? '<span class="badge on">COMPLETED</span>' : g.status === 'failed' ? '<span class="badge">FAILED</span>'
+          : `<span class="badge pend">PENDING</span>${g.provider === 'manual' ? ` <button class="gel sm" data-done="${g.id}">✓ Mark completed</button>` : ''}`}</td>
+        <td><a class="gel sm" href="invoice.html?t=${g.token}" target="_blank">🧾 Invoice</a></td></tr>`).join('')
+      || '<tr><td colspan="11" class="hint" style="text-align:center;padding:24px">No gifts yet.</td></tr>'
 
-    const mon = all.filter((g) => g.monthly), live = mon.filter((g) => !g.cancelledAt)
+    // Monthly: the first payment row is the "subscription"; renewals point at it.
+    const subs = all.filter((g) => g.monthly && !g.parent_id && g.status === 'completed')
+    const paid = (s) => all.filter((g) => (g.id === s.id || g.parent_id === s.id) && isDone(g))
+    const live = subs.filter((g) => !g.cancelled_at)
     $('m-n').textContent = live.length
     $('m-mrr').textContent = money(live.reduce((s, g) => s + g.amount, 0))
-    $('m-all').textContent = money(mon.reduce((s, g) => s + g.amount * monthsPaid(g), 0))
-    $('m-c').textContent = mon.length - live.length
-    const dDay = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-    $('mrows').innerHTML = mon.map((g) => `<tr><td>${g.id}</td><td><b>${esc(g.name)}</b></td><td>${esc(pName(g.profile))}</td><td>${flag(g.country)} ${countryName(g.country)}</td><td>${g.method}</td>
-        <td class="r"><b>${money(g.amount)}</b></td><td>${dDay(g.at)}</td><td>${monthsPaid(g)}</td><td class="r">${money(g.amount * monthsPaid(g))}</td>
-        <td>${g.cancelledAt ? '—' : dDay(nextCharge(g))}</td>
-        <td>${g.cancelledAt ? '<span class="badge">CANCELLED</span>' : '<span class="badge on">ACTIVE</span>'}</td>
-        <td>${g.cancelledAt ? '' : `<button class="gel sm red" data-mcancel="${g.id}">Cancel</button>`}</td></tr>`).join('')
-      || '<tr><td colspan="12" class="hint" style="text-align:center;padding:24px">No monthly donors yet.</td></tr>'
+    $('m-all').textContent = money(subs.reduce((s, g) => s + paid(g).reduce((x, y) => x + y.amount, 0), 0))
+    $('m-c').textContent = subs.length - live.length
+    $('mrows').innerHTML = subs.map((g) => {
+      const ps = paid(g), last = Math.max(...ps.map(ts)), next = new Date(last); next.setMonth(next.getMonth() + 1)
+      return `<tr><td>${g.id}</td><td><b>${esc(g.name)}</b></td><td>${esc(pName(g.profile))}</td><td>${flag(g.country)} ${countryName(g.country)}</td><td>${esc(g.method)}</td>
+        <td class="r"><b>${money(g.amount)}</b></td><td>${dDay(ts(g))}</td><td>${ps.length}</td><td class="r">${money(ps.reduce((x, y) => x + y.amount, 0))}</td>
+        <td>${g.cancelled_at ? '—' : dDay(next)}</td>
+        <td>${g.cancelled_at ? '<span class="badge">CANCELLED</span>' : '<span class="badge on">ACTIVE</span>'}</td>
+        <td>${g.cancelled_at ? '' : `<button class="gel sm red" data-mcancel="${g.id}">Cancel</button>`}</td></tr>`
+    }).join('') || '<tr><td colspan="12" class="hint" style="text-align:center;padding:24px">No monthly donors yet.</td></tr>'
 
-    $('pcards').innerHTML = byP.map((p) => `<div class="panel pc">
+    drawProfiles(gifts)
+  }
+
+  function drawProfiles(gifts) {
+    $('pcards').innerHTML = PROFILES.map((p) => {
+      const sum = gifts.filter((g) => g.profile === p.id).reduce((s, g) => s + g.amount, 0)
+      const gs = gifts.filter((g) => g.profile === p.id && ts(g) >= (p.goalFrom || 0)).reduce((s, g) => s + g.amount, 0)
+      return `<div class="panel pc">
         <div class="frame"><div class="pic" style="background-image:url('${p.img}')"></div></div>
         <h3 class="engrave-dark">${esc(p.name)}</h3><span class="hint">${esc(p.tag)}</span>
-        <b class="num small">${money(p.sum)}</b>
+        <b class="num small">${money(sum)}</b>
         <div class="fields pedit" data-id="${p.id}">
           <label class="wide">Name (admin + home card)<input class="inset" data-k="name" maxlength="40" value="${esc(p.name)}"></label>
           <label class="wide">Big title on donor page<input class="inset" data-k="headline" maxlength="80" placeholder="Empty = show name" value="${esc(p.headline || '')}"></label>
@@ -188,44 +283,92 @@
           <label class="wide">Goal (USD)<input class="inset" data-k="goal" type="number" min="1" value="${p.goal}"></label>
           <div class="wide goalctl"><span class="label">Goal bar on page</span>
             <label class="toggle"><input type="checkbox" data-gon="${p.id}"${p.showGoal === false ? '' : ' checked'}><span></span></label>
-            <span class="hint">${money(goalSum(p, gifts))} counted${p.goalFrom ? ' since ' + new Date(p.goalFrom).toLocaleDateString() : ''}</span>
+            <span class="hint">${money(gs)} counted${p.goalFrom ? ' since ' + new Date(p.goalFrom).toLocaleDateString() : ''}</span>
             <button class="gel sm red" data-greset="${p.id}">↺ Reset goal</button></div>
         </div>
-        <div class="save-row"><button class="gel gold" data-psave="${p.id}">Save</button><a class="gel" href="profile.html?id=${p.id}">Open page</a></div></div>`).join('')
+        <div class="save-row"><button class="gel gold" data-psave="${p.id}">Save</button><a class="gel" href="profile.html?id=${p.id}" target="_blank">Open page</a></div></div>`
+    }).join('')
   }
-  $('rows').onclick = (e) => {
+
+  const saveP = async (id, data) => { try { await saveProfile(id, data); render() } catch (e) { alert('Not saved: ' + e.message) } }
+  $('rows').onclick = async (e) => {
     const id = Number(e.target.dataset.done); if (!id) return
-    if (confirm('Mark gift #' + id + ' as completed? Do this only after the money has arrived.')) { setGiftStatus(id, 'completed'); render() }
+    if (!confirm('Mark gift #' + id + ' as completed? Do this only after the money has arrived.')) return
+    const { error } = await sb.from('gifts').update({ status: 'completed' }).eq('id', id)
+    if (error) return alert(error.message)
+    loadGifts()
   }
-  $('mrows').onclick = (e) => {
+  $('mrows').onclick = async (e) => {
     const id = Number(e.target.dataset.mcancel); if (!id) return
-    if (confirm('Stop monthly gift #' + id + '? (With real Stripe/PayPal this also cancels the subscription.)')) { cancelMonthly(id); render() }
+    if (!confirm('Stop monthly gift #' + id + '? This cancels it at Stripe / PayPal too.')) return
+    try { await api('admin/cancel', { giftId: id }); loadGifts() } catch (err) { alert(err.message) }
   }
   $('pcards').onchange = (e) => {
     const id = Number(e.target.dataset.gon); if (!id) return
-    saveProfile(id, { showGoal: e.target.checked }); render()
+    saveP(id, { showGoal: e.target.checked })
   }
-  $('pcards').onclick = (e) => {
+  $('pcards').onclick = async (e) => {
     const rid = Number(e.target.dataset.greset)
-    if (rid) { if (confirm('Reset goal progress to $0? Old gifts stay saved, they just stop counting toward the goal.')) { saveProfile(rid, { goalFrom: Date.now() }); render() } return }
+    if (rid) { if (confirm('Reset goal progress to $0? Old gifts stay saved, they just stop counting toward the goal.')) saveP(rid, { goalFrom: Date.now() }); return }
     const id = Number(e.target.dataset.psave); if (!id) return
     const box = document.querySelector(`.pedit[data-id="${id}"]`), d = {}
     box.querySelectorAll('[data-k]').forEach((i) => (d[i.dataset.k] = i.dataset.k === 'goal' ? Math.max(1, Number(i.value) || 1) : i.value.trim()))
     if (!d.name) return alert('Name cannot be empty.')
-    saveProfile(id, d); render(); alert('Saved ✓ Refresh the donor page to see it.')
+    await saveP(id, d); alert('Saved ✓')
   }
-  $('q').oninput = render; pf.onchange = render; cf.onchange = render
-  $('reset').onclick = () => { if (confirm('Reset all demo gifts?')) { localStorage.removeItem(STORE); render() } }
+  $('q').oninput = render; pf.onchange = render; cf.onchange = render; sf.onchange = render
   $('csv').onclick = () => {
-    const rows = [['id', 'donor', 'profile', 'country', 'source', 'method', 'amount', 'message', 'date']]
-      .concat(getGifts().map((g) => [g.id, g.name, pName(g.profile), countryName(g.country), SOURCES[g.source] || '', g.method, g.amount, g.message, new Date(g.at).toISOString()]))
+    const rows = [['id', 'donor', 'profile', 'country', 'source', 'method', 'monthly', 'amount', 'status', 'message', 'date']]
+      .concat(ALL.map((g) => [g.id, g.name, pName(g.profile), countryName(g.country), SOURCES[g.source] || '', g.method, g.monthly ? 'yes' : '', g.amount, g.status, g.message, g.created_at]))
     const blob = new Blob([rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' })
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'walk-by-faith-gifts.csv'; a.click()
   }
-  addEventListener('storage', render)
-  render()
+
+  // ---------- traffic ----------
+  async function loadTraffic() {
+    const days = Number(trange.value), since = new Date(Date.now() - days * 864e5).toISOString()
+    const rows = []
+    for (let from = 0; from < 50000; from += 1000) {
+      const { data, error } = await sb.from('visits').select('page, profile, source, country, visitor, created_at').gte('created_at', since).order('created_at').range(from, from + 999)
+      if (error) { alert(error.message); break }
+      rows.push(...data); if (data.length < 1000) break
+    }
+    VISITS = rows
+    const uniq = new Set(rows.map((v) => v.visitor)).size
+    const gifts = ALL.filter((g) => isDone(g) && !g.parent_id && g.created_at >= since)
+    $('t-views').textContent = rows.length
+    $('t-uniq').textContent = uniq
+    $('t-gifts').textContent = gifts.length
+    $('t-conv').textContent = uniq ? ((gifts.length / uniq) * 100).toFixed(1) + '%' : '—'
+
+    const buckets = []
+    const n = days === 1 ? 24 : days
+    for (let i = n - 1; i >= 0; i--) {
+      const d = new Date(Date.now() - i * (days === 1 ? 36e5 : 864e5))
+      const key = days === 1 ? d.toISOString().slice(0, 13) : d.toISOString().slice(0, 10)
+      buckets.push({ key, label: days === 1 ? d.getHours() + 'h' : (d.getMonth() + 1) + '/' + d.getDate(), n: 0 })
+    }
+    for (const v of rows) { const k = days === 1 ? v.created_at.slice(0, 13) : v.created_at.slice(0, 10); const b = buckets.find((x) => x.key === k); if (b) b.n++ }
+    const max = Math.max(1, ...buckets.map((b) => b.n))
+    const every = Math.ceil(buckets.length / 15)
+    $('t-days').innerHTML = buckets.map((b, i) => `<div class="bar-c" title="${b.label}: ${b.n}"><span class="bv">${b.n || ''}</span><i style="height:${(b.n / max) * 100}%"></i><span class="bl">${i % every ? '' : b.label}</span></div>`).join('')
+
+    const count = (key, list) => { const m = {}; for (const v of list) { const k = v[key] ?? '?'; m[k] = (m[k] || 0) + 1 } return Object.entries(m).sort((a, b) => b[1] - a[1]) }
+    const barList = (entries, name) => {
+      const top = entries.length ? entries[0][1] : 1
+      return entries.map(([k, c], i) => `<div class="goal"><div class="gl"><span><span class="rank">${i + 1}</span> ${name(k)}</span><span>${c} · ${Math.round((c / rows.length) * 100)}%</span></div>
+        <div class="groove"><i style="width:${(c / top) * 100}%"></i></div></div>`).join('') || '<p class="hint">No visits yet.</p>'
+    }
+    $('t-prof').innerHTML = barList(count('profile', rows.filter((v) => v.page === 'profile')), (k) => esc(pName(Number(k))))
+    $('t-src').innerHTML = barList(count('source', rows), (k) => SOURCES[k] || esc(k))
+    $('t-geo').innerHTML = barList(count('country', rows), (k) => `${flag(k)} ${countryName(k)}`)
+  }
+  trange.onchange = loadTraffic
+
+  sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { app.hidden = true; login.hidden = false } })
+  start()
 </script>
-<script src="assets/settings.js"></script>
+<script src="assets/settings.js?v=6"></script>
 <script src="assets/globe.js"></script>
 </body>
 </html>

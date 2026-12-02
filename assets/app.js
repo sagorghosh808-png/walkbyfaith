@@ -1,5 +1,10 @@
-// WALK BY FAITH: shared data and the demo donation store.
-// Concept only: gifts are saved in this browser (localStorage), no real payment.
+// WALK BY FAITH: shared data. Profiles, settings, gifts and traffic live in
+// Supabase; payments go through the "api" Edge Function (Stripe / PayPal).
+// Pages load supabase-js first, then this file, then call loadSite().
+
+const SB_URL = 'https://bqzjckcqudtcpgplxgtw.supabase.co'
+const SB_KEY = 'sb_publishable_R4nmDX2yVzjsM7APlZsaiQ_0m2Ugfpd' // public key, safe in the browser
+const sb = window.supabase.createClient(SB_URL, SB_KEY)
 
 const PROFILES = [
   { id: 1, name: 'Profile 1', tag: 'Hope & Prayer', img: 'assets/img/sacred-heart.jpg', look: 'dawn', pal: 'rose',
@@ -18,105 +23,90 @@ const PROFILES = [
     verse: '“They will soar on wings like eagles.” Isaiah 40:31',
     about: 'Uplifting messages for hard days: strength, courage and new beginnings.', goal: 2500 },
 ]
-// Admin edits to profile text (name, headline, tag, about, verse, goal) override the defaults above.
-const PROFILE_STORE = 'wbf-profiles'
 const PROFILE_KEYS = ['name', 'headline', 'tag', 'about', 'verse', 'goal', 'showGoal', 'goalFrom']
-try {
-  const saved = JSON.parse(localStorage.getItem(PROFILE_STORE) || '{}')
-  for (const p of PROFILES) if (saved[p.id]) for (const k of PROFILE_KEYS) if (k in saved[p.id]) p[k] = saved[p.id][k]
-} catch (e) {}
-function saveProfile(id, data) {
-  const saved = JSON.parse(localStorage.getItem(PROFILE_STORE) || '{}')
-  saved[id] = { ...(saved[id] || {}), ...data }; localStorage.setItem(PROFILE_STORE, JSON.stringify(saved))
-  Object.assign(PROFILES.find((p) => p.id === id), data)
-}
 
-const STORE = 'wbf-gifts'
-// Money counted toward a profile's goal: only gifts since the last goal reset.
-const goalSum = (p, gifts) => gifts.filter((g) => g.profile === p.id && g.at >= (p.goalFrom || 0)).reduce((s, g) => s + g.amount, 0)
-const SEED = [
-  [1, 'Maria G.', 50, 'PayPal', 'Praying for you all!'], [2, 'Anonymous', 25, 'Card', ''],
-  [4, 'John P.', 100, 'PayPal', 'God bless this work'], [3, 'Grace L.', 10, 'Card', ''],
-  [5, 'David K.', 35, 'PayPal', 'Keep going!'], [1, 'Ruth A.', 20, 'Card', 'Amen'],
-  [3, 'Samuel T.', 75, 'PayPal', ''], [2, 'Esther M.', 15, 'Card', 'Thank you'],
+// Payment gateways. Stripe Checkout covers cards, Apple Pay and Google Pay.
+const GATEWAYS = [
+  { key: 'stripe', label: 'Card / Apple Pay / Google Pay', icon: '💳' },
+  { key: 'paypal', label: 'PayPal', icon: '🅿️' },
+  { key: 'binance', label: 'Binance Pay', icon: '🪙' },
+  { key: 'bank', label: 'Bank transfer', icon: '🏦' },
+  { key: 'other', label: 'Other', icon: '➕' },
 ]
+const AUTO = ['stripe', 'paypal'] // money is confirmed automatically; the rest wait as "pending"
+const MAX_PAYPAL_ACCOUNTS = 20
+const DEFAULT_SETTINGS = {
+  stripe: { on: false, publishableKey: '' },
+  paypal: { on: false, brandName: '', activeId: '', accounts: [] },
+  binance: { on: false, payId: '', wallet: '', network: 'USDT (TRC20)' },
+  bank: { on: false, holder: '', bankName: '', account: '', iban: '', swift: '' },
+  other: { on: false, name: '', details: '' },
+}
+let SETTINGS = structuredClone(DEFAULT_SETTINGS)
 
-function getGifts() {
-  const saved = localStorage.getItem(STORE)
-  if (saved) return withGeo(JSON.parse(saved))
-  const now = Date.now()
-  const seeded = SEED.map(([profile, name, amount, method, message], i) => ({
-    id: 1001 + i, profile, name, amount, method, message, at: now - (SEED.length - i) * 5.3 * 3600e3,
-  }))
-  const geo = withGeo(seeded)
-  localStorage.setItem(STORE, JSON.stringify(geo))
-  return geo
+function mergeSettings(s) {
+  const out = {}
+  for (const k in DEFAULT_SETTINGS) out[k] = { ...DEFAULT_SETTINGS[k], ...((s || {})[k] || {}) }
+  return out
+}
+const getSettings = () => structuredClone(SETTINGS)
+const gatewayLabel = (g, s) => (g.key === 'other' ? s.other.name || 'Other' : g.label)
+function enabledGateways() {
+  const s = SETTINGS
+  return GATEWAYS.filter((g) => s[g.key].on && (g.key !== 'other' || s.other.name)).map((g) => ({ ...g, label: gatewayLabel(g, s) }))
 }
 
-function addGift(gift) {
-  const gifts = getGifts()
-  const id = Math.max(1000, ...gifts.map((g) => g.id)) + 1
-  const manual = MANUAL.includes(gift.method) || !GATEWAYS.some((g) => g.label === gift.method)
-  gifts.push({ status: manual ? 'pending' : 'completed', ...gift, id, at: Date.now() })
-  localStorage.setItem(STORE, JSON.stringify(gifts))
-  return id
+// Load profile text and payment settings from the database.
+async function loadSite() {
+  const [p, s] = await Promise.all([sb.from('profiles').select('id, data'), sb.from('settings').select('data').eq('id', 1).maybeSingle()])
+  for (const row of p.data || []) {
+    const prof = PROFILES.find((x) => x.id === row.id)
+    if (prof) for (const k of PROFILE_KEYS) if (k in row.data) prof[k] = row.data[k]
+  }
+  SETTINGS = mergeSettings(s.data && s.data.data)
+}
+async function saveProfile(id, data) {
+  const prof = PROFILES.find((p) => p.id === id)
+  const cur = {}; for (const k of PROFILE_KEYS) if (prof[k] !== undefined) cur[k] = prof[k]
+  const next = { ...cur, ...data }
+  const { error } = await sb.from('profiles').upsert({ id, data: next, updated_at: new Date().toISOString() })
+  if (error) throw error
+  Object.assign(prof, data)
+}
+async function saveSettings(s) {
+  const { error } = await sb.from('settings').update({ data: s, updated_at: new Date().toISOString() }).eq('id', 1)
+  if (error) throw error
+  SETTINGS = mergeSettings(s)
+}
+
+// Call the payment server.
+async function api(route, body, method = body ? 'POST' : 'GET') {
+  const { data } = await sb.auth.getSession()
+  const r = await fetch(`${SB_URL}/functions/v1/api/${route}`, {
+    method, body: body ? JSON.stringify(body) : undefined,
+    headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + (data.session ? data.session.access_token : SB_KEY) },
+  })
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(j.error || 'Server error ' + r.status)
+  return j
+}
+
+// Traffic: one row per page view (random id per browser, no personal data).
+function logVisit(page, profile) {
+  let v = localStorage.getItem('wbf-visitor')
+  if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)); localStorage.setItem('wbf-visitor', v) }
+  sb.rpc('log_visit', { p_page: page, p_profile: profile || null, p_source: guessSource(), p_country: guessCountry(), p_visitor: v }).then(() => {})
 }
 
 const money = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const ago = (t) => {
-  const m = Math.round((Date.now() - t) / 60000)
+  const m = Math.round((Date.now() - new Date(t).getTime()) / 60000)
   if (m < 1) return 'just now'
   if (m < 60) return m + ' min ago'
   const h = Math.round(m / 60)
   return h < 24 ? h + ' h ago' : Math.round(h / 24) + ' d ago'
 }
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
-
-// Payment gateways: which ones donors can pick, set from Admin > Payment settings.
-const GATEWAYS = [
-  { key: 'stripe', label: 'Stripe', icon: 'S' },
-  { key: 'paypal', label: 'PayPal', icon: '🅿️' },
-  { key: 'card', label: 'Card', icon: '💳' },
-  { key: 'applepay', label: 'Apple Pay', icon: '🍎' },
-  { key: 'googlepay', label: 'Google Pay', icon: 'G' },
-  { key: 'binance', label: 'Binance Pay', icon: '🪙' },
-  { key: 'bank', label: 'Bank transfer', icon: '🏦' },
-  { key: 'other', label: 'Other', icon: '➕' },
-]
-// Gateways where the money arrives outside the site: the gift waits as
-// "pending" until the admin marks it completed.
-const MANUAL = ['Bank transfer', 'Binance Pay']
-const MAX_PAYPAL_ACCOUNTS = 20
-const SETTINGS = 'wbf-settings'
-const DEFAULT_SETTINGS = {
-  paypal: { on: true, brandName: '', activeId: '', accounts: [] },
-  card: { on: true },
-  applepay: { on: false },
-  googlepay: { on: false },
-  stripe: { on: true, publishableKey: '', secretKey: '', webhookSecret: '', mode: 'test' },
-  binance: { on: false, payId: '', wallet: '', network: 'USDT (TRC20)' },
-  bank: { on: false, holder: '', bankName: '', account: '', iban: '', swift: '' },
-  other: { on: false, name: '', details: '' },
-}
-function getSettings() {
-  const s = JSON.parse(localStorage.getItem(SETTINGS) || '{}')
-  const out = {}
-  for (const k in DEFAULT_SETTINGS) out[k] = { ...DEFAULT_SETTINGS[k], ...(s[k] || {}) }
-  // Settings saved before multi-account PayPal: turn the single one into account 1.
-  if (s.paypal && s.paypal.clientId && !(s.paypal.accounts || []).length) {
-    out.paypal.accounts = [{ id: 'pp1', label: 'PayPal 1', mode: s.paypal.mode || 'sandbox', email: '', clientId: s.paypal.clientId, secret: s.paypal.secret || '' }]
-    out.paypal.activeId = 'pp1'
-  }
-  if (s.bank && s.bank.name && !s.bank.holder) out.bank.holder = s.bank.name
-  return out
-}
-const saveSettings = (s) => localStorage.setItem(SETTINGS, JSON.stringify(s))
-const gatewayLabel = (g, s) => (g.key === 'other' ? s.other.name || 'Other' : g.label)
-function enabledGateways() {
-  const s = getSettings()
-  return GATEWAYS.filter((g) => s[g.key].on && (g.key !== 'other' || s.other.name))
-    .map((g) => ({ ...g, label: gatewayLabel(g, s) }))
-}
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
 // Where gifts come from: the donor's country and the link that brought them.
 const COUNTRIES = {
@@ -131,31 +121,14 @@ const countryName = (c) => COUNTRIES[c] || 'Unknown'
 function guessCountry() {
   const tag = (navigator.languages || [navigator.language]).find((l) => /-[A-Z]{2}$/i.test(l))
   const c = tag ? tag.slice(-2).toUpperCase() : ''
-  return COUNTRIES[c] ? c : 'US'
+  return COUNTRIES[c] ? c : 'ZZ'
 }
-const SOURCES = { facebook: 'Facebook', youtube: 'YouTube', instagram: 'Instagram', whatsapp: 'WhatsApp', google: 'Google', direct: 'Direct link' }
+const SOURCES = { facebook: 'Facebook', youtube: 'YouTube', instagram: 'Instagram', whatsapp: 'WhatsApp', google: 'Google', tiktok: 'TikTok', direct: 'Direct link' }
 function guessSource() {
   const q = (new URLSearchParams(location.search).get('src') || '').toLowerCase()
   if (SOURCES[q]) return q
   const r = document.referrer.toLowerCase()
-  for (const k of ['facebook', 'youtube', 'instagram', 'whatsapp', 'google']) if (r.includes(k) || (k === 'facebook' && r.includes('fb.'))) return k
+  for (const k of ['facebook', 'youtube', 'instagram', 'whatsapp', 'google', 'tiktok']) if (r.includes(k) || (k === 'facebook' && r.includes('fb.'))) return k
   return 'direct'
 }
-// Old saved gifts (made before this feature) get a country and source too.
-const SEED_GEO = [['US', 'facebook'], ['PH', 'facebook'], ['GB', 'youtube'], ['NG', 'facebook'], ['CA', 'direct'], ['US', 'youtube'], ['AU', 'facebook'], ['KE', 'whatsapp']]
-function withGeo(gifts) {
-  return gifts.map((g) => (g.status ? g : { ...g, status: 'completed' })).map((g, i) => (g.country ? g : { ...g, country: SEED_GEO[i % SEED_GEO.length][0], source: SEED_GEO[i % SEED_GEO.length][1] }))
-}
-
-function setGiftStatus(id, status) {
-  const gifts = getGifts().map((g) => (g.id === id ? { ...g, status } : g))
-  localStorage.setItem(STORE, JSON.stringify(gifts))
-}
-const isDone = (g) => g.status !== 'pending'
-// Monthly gifts: months charged so far (demo: counted from the start date), next charge date, cancel.
-const monthsPaid = (g) => { const s = new Date(g.at), e = g.cancelledAt ? new Date(g.cancelledAt) : new Date(); return Math.max(1, (e.getFullYear() - s.getFullYear()) * 12 + e.getMonth() - s.getMonth() + (e.getDate() >= s.getDate() ? 1 : 0)) }
-const nextCharge = (g) => { const d = new Date(g.at); d.setMonth(d.getMonth() + monthsPaid(g)); return d }
-function cancelMonthly(id) {
-  const gifts = getGifts().map((g) => (g.id === id ? { ...g, cancelledAt: Date.now() } : g))
-  localStorage.setItem(STORE, JSON.stringify(gifts))
-}
+const isDone = (g) => g.status === 'completed'

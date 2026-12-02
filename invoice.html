@@ -50,15 +50,20 @@
 </div>
 <div class="paper" id="paper"></div>
 
-<script src="assets/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/app.js?v=6"></script>
 <script>
-  const id = Number(new URLSearchParams(location.search).get('id'))
-  const g = getGifts().find((x) => x.id === id)
+ (async () => {
+  paper.innerHTML = '<p class="none">Loading…</p>'
+  const t = new URLSearchParams(location.search).get('t') || ''
+  await loadSite()
+  const { data: g } = /^[0-9a-f-]{36}$/i.test(t) ? await sb.rpc('get_invoice', { p_token: t }) : { data: null }
   if (!g) {
-    paper.innerHTML = '<p class="none">Invoice not found. Gifts are saved in the browser where they were made.</p>'
+    paper.innerHTML = '<p class="none">Invoice not found. Please use the link from your thank-you message.</p>'
   } else {
     const p = PROFILES.find((x) => x.id === g.profile) || { name: '?' }
-    const d = new Date(g.at)
+    p.name = p.headline || p.name
+    const d = new Date(g.created_at)
     document.title = `Invoice #${g.id} · WALK BY FAITH`
     paper.innerHTML = `
       <div class="head">
@@ -66,7 +71,6 @@
         <div class="title"><h1>INVOICE</h1><p>#WBF-${g.id}</p><p>${d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p></div>
       </div>
       ${isDone(g) ? '<div class="stamp">PAID</div>' : '<div class="stamp pend">PENDING</div>'}
-      <div class="stamp demo">DEMO · NO REAL PAYMENT</div>
       <div class="grid">
         <div><div class="k">Received from</div><div class="v">${esc(g.name)}<br>${flag(g.country)} ${countryName(g.country)}</div></div>
         <div><div class="k">Payment</div><div class="v">${g.method}<br>${d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</div></div>
@@ -83,6 +87,7 @@
       ${g.message ? `<div class="msg">“${esc(g.message)}”</div>` : ''}
       <div class="foot">Thank you for your generous gift. 🙏<br>This is a voluntary donation and not a purchase of goods or services.</div>`
   }
+ })()
 </script>
 </body>
 </html>

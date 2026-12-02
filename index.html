@@ -40,16 +40,18 @@
     <div class="clay"><b>🌱</b><h3>Grow</h3>Your gift creates new prayers, posts and videos.</div>
   </div>
 
-  <footer>© <span id="y"></span> WALK BY FAITH · concept preview, no real payments</footer>
+  <footer>© <span id="y"></span> WALK BY FAITH</footer>
 </div>
-<script src="assets/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/app.js?v=6"></script>
 <script>
   document.getElementById('y').textContent = new Date().getFullYear()
-  document.getElementById('profiles').innerHTML = PROFILES.map((p) => `
+  const draw = () => document.getElementById('profiles').innerHTML = PROFILES.map((p) => `
     <a class="pcard clay" data-look="${p.look}" data-pal="${p.pal || ''}" href="profile.html?id=${p.id}" style="background:var(--card)">
       ${p.noPic ? `<div class="pic nopic">${p.icon}</div>` : `<div class="pic" style="background-image:url('${p.img}')"></div>`}
-      <div class="t"><h3>${p.name}</h3><p>${p.tag}</p></div>
+      <div class="t"><h3>${esc(p.headline || p.name)}</h3><p>${esc(p.tag)}</p></div>
     </a>`).join('')
+  draw(); loadSite().then(draw); logVisit('home')
 </script>
 </body>
 </html>

@@ -1,0 +1,4 @@
+supabase/.temp/
+supabase/seed-admin.sql
+.env
+*.token
