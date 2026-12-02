@@ -181,3 +181,12 @@ section.goal[hidden] { display:none !important; }
 code.copy { cursor:pointer; color:var(--cy); border:1px dashed var(--line2); padding:1px 6px; word-break:break-all; }
 code.copy.ok { color:var(--ok); border-color:var(--ok); }
 #login { margin-top:80px; }
+
+[hidden] { display:none !important; }
+/* fake 404 in front of the admin login */
+.nf { min-height:80vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px; }
+.nf-code { font:900 clamp(6rem, 22vw, 14rem)/1 'Orbitron', sans-serif; color:var(--tx); letter-spacing:.04em; margin:0; text-shadow:0 0 40px rgba(255,255,255,.08); }
+.nf-code #zero { cursor:default; color:inherit; user-select:none; }
+.nf-t { font:700 1.6rem 'Rajdhani'; letter-spacing:.2em; text-transform:uppercase; margin:10px 0 0; }
+.nf-s { color:var(--dim); margin:0 0 18px; }
+.nf-home { color:var(--acc); text-decoration:none; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }

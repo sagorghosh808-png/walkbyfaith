@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Admin · WALK BY FAITH</title>
-<link rel="stylesheet" href="assets/hud.css?v=3">
+<title>404 · Page not found</title>
+<link rel="stylesheet" href="assets/hud.css?v=4">
 </head>
 <body>
-<header class="bar">
+<header class="bar" id="topbar" hidden>
   <div class="in">
     <div class="logo"><span class="screw"></span>WALK BY FAITH <small>ADMIN</small></div>
     <nav class="seg" id="tabs" hidden>
@@ -27,6 +27,13 @@
 </header>
 
 <main class="desk">
+  <section id="notfound" class="nf" hidden>
+    <h1 class="nf-code">4<span id="zero">0</span>4</h1>
+    <p class="nf-t">Page not found</p>
+    <p class="nf-s">The page you are looking for doesn’t exist or has been moved.</p>
+    <a class="nf-home" href="/">← Back to home</a>
+  </section>
+
   <section id="login" class="lockbox" hidden>
     <div class="padlock">🔒</div>
     <h3 class="engrave-dark">Admin login</h3>
@@ -154,16 +161,20 @@
   async function start() {
     const { data } = await sb.auth.getSession()
     if (data.session && await isAdmin()) {
-      login.hidden = true; app.hidden = false; tabs.hidden = false; logout.hidden = false
+      document.title = 'Admin · WALK BY FAITH'
+      notfound.hidden = true; login.hidden = true; app.hidden = false; topbar.hidden = false; tabs.hidden = false; logout.hidden = false
       await loadSite()
       pf.innerHTML = '<option value="">All profiles</option>' + PROFILES.map((p) => `<option value="${p.id}">${esc(pName(p.id))}</option>`).join('')
       await loadGifts()
       window.dispatchEvent(new Event('wbf-ready'))
     } else {
       if (data.session) { await sb.auth.signOut(); lerr.textContent = 'This account is not an admin.' }
-      login.hidden = false; app.hidden = true; tabs.hidden = true; logout.hidden = true
+      app.hidden = true; topbar.hidden = true
+      if (data.session === null && !lerr.textContent) { notfound.hidden = false; login.hidden = true } else { notfound.hidden = true; login.hidden = false }
     }
   }
+  // Hidden door: the middle 0 of the 404 opens the login form.
+  zero.onclick = () => { notfound.hidden = true; login.hidden = false; lemail.focus() }
   lbtn.onclick = async () => {
     lerr.textContent = ''
     const { error } = await sb.auth.signInWithPassword({ email: lemail.value.trim(), password: lpass.value })
@@ -365,7 +376,7 @@
   }
   trange.onchange = loadTraffic
 
-  sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { app.hidden = true; login.hidden = false } })
+  sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { app.hidden = true; topbar.hidden = true; login.hidden = true; notfound.hidden = false } })
   start()
 </script>
 <script src="assets/settings.js?v=6"></script>
