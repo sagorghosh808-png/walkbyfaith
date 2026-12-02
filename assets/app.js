@@ -2,16 +2,16 @@
 // Concept only: gifts are saved in this browser (localStorage), no real payment.
 
 const PROFILES = [
-  { id: 1, name: 'Profile 1', tag: 'Hope & Prayer', img: 'assets/img/royal-grace.jpg', look: 'dawn', pal: 'rose',
+  { id: 1, name: 'Profile 1', tag: 'Hope & Prayer', img: 'assets/img/sacred-heart.jpg', look: 'dawn', pal: 'rose',
     verse: '“For we walk by faith, not by sight.” 2 Corinthians 5:7',
     about: 'Daily prayers and gentle words for anyone who needs a little hope today.', goal: 2000 },
-  { id: 2, name: 'Profile 2', tag: 'Light in the Night', img: 'assets/img/midnight-light.jpg', look: 'dawn', pal: 'plum',
+  { id: 2, name: 'Profile 2', tag: 'Light in the Night', img: 'assets/img/holy-bible.jpg', look: 'dawn', pal: 'plum',
     verse: '“Your word is a lamp to my feet.” Psalm 119:105',
     about: 'Evening verses and quiet videos that bring peace before sleep.', goal: 1500 },
-  { id: 3, name: 'Profile 3', tag: 'The Good Shepherd', img: 'assets/img/good-shepherd.jpg', look: 'dawn', pal: 'forest',
+  { id: 3, name: 'Profile 3', tag: 'The Good Shepherd', img: 'assets/img/cross-sunrise.jpg', look: 'dawn', pal: 'forest',
     verse: '“The Lord is my shepherd; I shall not want.” Psalm 23:1',
     about: 'Stories of care and guidance, shared with families around the world.', goal: 3000 },
-  { id: 4, name: 'Profile 4', tag: 'Harvest of Hope', img: 'assets/img/hope-harvest.jpg', look: 'dawn', pal: 'ocean',
+  { id: 4, name: 'Profile 4', tag: 'Harvest of Hope', img: 'assets/img/archangel.jpg', look: 'dawn', pal: 'ocean',
     verse: '“Whoever sows generously will also reap generously.” 2 Corinthians 9:6',
     about: 'Encouragement about giving, gratitude and growing in kindness.', goal: 1200 },
   { id: 5, name: 'Profile 5', tag: 'Wings of Faith', img: 'assets/img/golden-wings.jpg', look: 'dawn',
