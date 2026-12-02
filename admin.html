@@ -13,6 +13,7 @@
     <nav class="seg" id="tabs">
       <button class="on" data-t="dash">Dashboard</button>
       <button data-t="gifts">Gifts</button>
+      <button data-t="monthly">Monthly</button>
       <button data-t="profiles">Profiles</button>
       <button data-t="settings">Payment settings</button>
     </nav>
@@ -66,6 +67,20 @@
     </div>
   </section>
 
+  <section class="view" id="v-monthly" hidden>
+    <div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px">
+      <div class="panel hero"><span class="label">Monthly donors</span><b class="num brass" id="m-n"></b><span class="hint">active now</span></div>
+      <div class="panel"><span class="label">Every month</span><b class="num" id="m-mrr"></b><span class="hint">expected income</span></div>
+      <div class="panel"><span class="label">Received so far</span><b class="num" id="m-all"></b><span class="hint">from monthly gifts</span></div>
+      <div class="panel"><span class="label">Cancelled</span><b class="num" id="m-c"></b><span class="hint">stopped giving</span></div>
+    </div>
+    <div class="panel">
+      <h2 class="label big">♻ Monthly donors</h2>
+      <div class="ledger"><table><thead><tr><th>#</th><th>Donor</th><th>Profile</th><th>Country</th><th>Method</th><th class="r">Per month</th><th>Started</th><th>Months</th><th class="r">Total</th><th>Next charge</th><th>Status</th><th></th></tr></thead><tbody id="mrows"></tbody></table></div>
+      <p class="hint" style="margin-top:12px">Demo: months are counted from the start date. With real Stripe / PayPal, each month's charge will come from their webhook.</p>
+    </div>
+  </section>
+
   <section class="view" id="v-settings" hidden>
     <div class="panel">
       <h2 class="label big">Payment gateways</h2>
@@ -98,7 +113,7 @@
     const all = getGifts().sort((a, b) => b.at - a.at)
     const gifts = all.filter(isDone)
     const pending = all.filter((g) => !isDone(g))
-    const total = gifts.reduce((s, g) => s + g.amount, 0)
+    const total = gifts.reduce((s, g) => s + g.amount * (g.monthly ? monthsPaid(g) : 1), 0)
     const day = gifts.filter((g) => Date.now() - g.at < 864e5).reduce((s, g) => s + g.amount, 0)
     const byP = PROFILES.map((p) => ({ ...p, sum: gifts.filter((g) => g.profile === p.id).reduce((s, g) => s + g.amount, 0) }))
     const top = [...byP].sort((a, b) => b.sum - a.sum)[0]
@@ -143,9 +158,22 @@
 
     const q = $('q').value.toLowerCase(), f = Number(pf.value), cc = cf.value
     $('rows').innerHTML = all.filter((g) => (!f || g.profile === f) && (!cc || g.country === cc) && (!q || (g.name + ' ' + g.message).toLowerCase().includes(q)))
-      .map((g) => `<tr><td>${g.id}</td><td><b>${esc(g.name)}</b></td><td>${pName(g.profile)}</td><td>${flag(g.country)} ${countryName(g.country)}</td><td>${SOURCES[g.source] || '—'}</td><td>${g.method}</td>
+      .map((g) => `<tr><td>${g.id}</td><td><b>${esc(g.name)}</b></td><td>${pName(g.profile)}</td><td>${flag(g.country)} ${countryName(g.country)}</td><td>${SOURCES[g.source] || '—'}</td><td>${g.method}${g.monthly ? ' <span class="badge live">♻ MONTHLY</span>' : ''}</td>
         <td class="msg">${esc(g.message || '—')}</td><td>${ago(g.at)}</td><td class="r"><b>${money(g.amount)}</b></td>
         <td>${isDone(g) ? '<span class="badge on">COMPLETED</span>' : `<span class="badge pend">PENDING</span> <button class="gel sm" data-done="${g.id}">✓ Mark completed</button>`}</td><td><a class="gel sm" href="invoice.html?id=${g.id}">🧾 Invoice</a></td></tr>`).join('')
+
+    const mon = all.filter((g) => g.monthly), live = mon.filter((g) => !g.cancelledAt)
+    $('m-n').textContent = live.length
+    $('m-mrr').textContent = money(live.reduce((s, g) => s + g.amount, 0))
+    $('m-all').textContent = money(mon.reduce((s, g) => s + g.amount * monthsPaid(g), 0))
+    $('m-c').textContent = mon.length - live.length
+    const dDay = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    $('mrows').innerHTML = mon.map((g) => `<tr><td>${g.id}</td><td><b>${esc(g.name)}</b></td><td>${esc(pName(g.profile))}</td><td>${flag(g.country)} ${countryName(g.country)}</td><td>${g.method}</td>
+        <td class="r"><b>${money(g.amount)}</b></td><td>${dDay(g.at)}</td><td>${monthsPaid(g)}</td><td class="r">${money(g.amount * monthsPaid(g))}</td>
+        <td>${g.cancelledAt ? '—' : dDay(nextCharge(g))}</td>
+        <td>${g.cancelledAt ? '<span class="badge">CANCELLED</span>' : '<span class="badge on">ACTIVE</span>'}</td>
+        <td>${g.cancelledAt ? '' : `<button class="gel sm red" data-mcancel="${g.id}">Cancel</button>`}</td></tr>`).join('')
+      || '<tr><td colspan="12" class="hint" style="text-align:center;padding:24px">No monthly donors yet.</td></tr>'
 
     $('pcards').innerHTML = byP.map((p) => `<div class="panel pc">
         <div class="frame"><div class="pic" style="background-image:url('${p.img}')"></div></div>
@@ -168,6 +196,10 @@
   $('rows').onclick = (e) => {
     const id = Number(e.target.dataset.done); if (!id) return
     if (confirm('Mark gift #' + id + ' as completed? Do this only after the money has arrived.')) { setGiftStatus(id, 'completed'); render() }
+  }
+  $('mrows').onclick = (e) => {
+    const id = Number(e.target.dataset.mcancel); if (!id) return
+    if (confirm('Stop monthly gift #' + id + '? (With real Stripe/PayPal this also cancels the subscription.)')) { cancelMonthly(id); render() }
   }
   $('pcards').onchange = (e) => {
     const id = Number(e.target.dataset.gon); if (!id) return

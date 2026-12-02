@@ -35,6 +35,11 @@
     <div>
       <label class="l">Choose an amount</label>
       <div class="amounts" id="amounts"></div>
+      <div class="freq" id="freq">
+        <label class="clay-in"><input type="radio" name="freq" value="once" checked><span>One-time</span></label>
+        <label class="clay-in"><input type="radio" name="freq" value="monthly"><span>♻ Monthly</span></label>
+      </div>
+      <p class="note freqnote" id="freqnote" hidden>Charged automatically every month. Cancel any time.</p>
     </div>
     <div>
       <label class="l" for="amount">Amount (USD)</label>
@@ -125,7 +130,18 @@
   }
   methods.onchange = showBank; showBank()
   amounts.innerHTML = AMOUNTS.map((a) => `<button type="button" class="amt${a === 25 ? ' on' : ''}" data-a="${a}">$${a}</button>`).join('')
-  const setBtn = () => { go.textContent = (LABEL[p.look] || 'Give ') + money(amount.value || 0) }
+  const isMonthly = () => form.querySelector('input[name=freq]:checked').value === 'monthly'
+  const setBtn = () => { go.textContent = (LABEL[p.look] || 'Give ') + money(amount.value || 0) + (isMonthly() ? ' / month' : '') }
+  freq.onchange = () => {
+    freqnote.hidden = !isMonthly()
+    // Monthly needs an automatic method (card, PayPal, Stripe); manual transfers are hidden.
+    methods.querySelectorAll('label').forEach((l) => {
+      const auto = !MANUAL.includes(l.querySelector('input').value) && l.querySelector('input').value !== st.other.name
+      l.hidden = isMonthly() && !auto
+      if (l.hidden && l.querySelector('input').checked) { const first = methods.querySelector('label:not([hidden]) input'); if (first) first.checked = true }
+    })
+    showBank(); setBtn()
+  }
   amounts.onclick = (e) => {
     const b = e.target.closest('.amt'); if (!b) return
     document.querySelectorAll('.amt').forEach((x) => x.classList.toggle('on', x === b))
@@ -158,9 +174,11 @@
     const sel = form.querySelector('input[name=method]:checked')
     if (!sel) return alert('No payment method is turned on.')
     const method = sel.value
-    const inv = addGift({ profile: p.id, name: who, amount: amt, method, message: msg.value.trim(), country: guessCountry(), source: SRC })
+    const monthly = isMonthly()
+    const inv = addGift({ profile: p.id, name: who, amount: amt, method, message: msg.value.trim(), country: guessCountry(), source: SRC, monthly })
     thanks.textContent = MANUAL.includes(method) || method === st.other.name
       ? `Thank you! Your ${money(amt)} gift to ${p.name} is recorded as pending. It is confirmed once the transfer arrives. Invoice #${inv}.`
+      : monthly ? `Thank you! Your monthly gift of ${money(amt)} to ${p.name} has started (demo). It will repeat every month. Invoice #${inv}.`
       : `Your gift of ${money(amt)} to ${p.name} was received (demo). Invoice #${inv}.`
     invlink.href = 'invoice.html?id=' + inv
     modal.classList.add('show'); msg.value = ''; render()

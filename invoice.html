@@ -73,7 +73,7 @@
       </div>
       <table>
         <thead><tr><th>Description</th><th class="r">Amount</th></tr></thead>
-        <tbody><tr><td>Voluntary gift to <b>${p.name}</b>${p.tag ? ' · ' + p.tag : ''}</td><td class="r">${money(g.amount)}</td></tr></tbody>
+        <tbody><tr><td>${g.monthly ? "Monthly gift" : "Voluntary gift"} to <b>${esc(p.name)}</b>${p.tag ? ' · ' + p.tag : ''}</td><td class="r">${money(g.amount)}</td></tr></tbody>
       </table>
       <div class="total"><div>
         <p><span>Subtotal</span><span>${money(g.amount)}</span></p>

@@ -152,3 +152,10 @@ function setGiftStatus(id, status) {
   localStorage.setItem(STORE, JSON.stringify(gifts))
 }
 const isDone = (g) => g.status !== 'pending'
+// Monthly gifts: months charged so far (demo: counted from the start date), next charge date, cancel.
+const monthsPaid = (g) => { const s = new Date(g.at), e = g.cancelledAt ? new Date(g.cancelledAt) : new Date(); return Math.max(1, (e.getFullYear() - s.getFullYear()) * 12 + e.getMonth() - s.getMonth() + (e.getDate() >= s.getDate() ? 1 : 0)) }
+const nextCharge = (g) => { const d = new Date(g.at); d.setMonth(d.getMonth() + monthsPaid(g)); return d }
+function cancelMonthly(id) {
+  const gifts = getGifts().map((g) => (g.id === id ? { ...g, cancelledAt: Date.now() } : g))
+  localStorage.setItem(STORE, JSON.stringify(gifts))
+}
